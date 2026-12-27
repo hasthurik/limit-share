@@ -49,10 +49,13 @@
   .dot.err { background: var(--err); }
   .dot.muted { background: var(--txt-3); }
 
+  .icon { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-row { display: inline-flex; align-items: center; gap: 6px; }
   button {
     font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     border-radius: 8px; padding: 5px 11px; border: 1px solid var(--brd);
     background: var(--bg-2); color: var(--txt-1); transition: opacity .15s, border-color .15s, transform .08s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   button:hover { border-color: var(--me); }
   button:active { transform: translateY(1px); }
@@ -200,8 +203,8 @@
         <button class="seg-btn active" data-lang="ru">RU</button>
         <button class="seg-btn" data-lang="en">EN</button>
       </div>
-      <button id="compactToggleBtn" title="Компактный режим для боковой панели">◫ Мини</button>
-      <button id="refreshBtn" title="Refresh / Обновить">↻</button>
+      <button id="compactToggleBtn" title="Compact mode / Компактный режим"></button>
+      <button id="refreshBtn" title="Refresh / Обновить"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
     </div>
   </div>
 
@@ -222,7 +225,7 @@
 
   <!-- FULL DASHBOARD -->
   <div id="statusBanner" class="banner ok full-only">
-    <span id="statusText">…</span>
+    <span id="statusText" class="btn-row">…</span>
     <span class="banner-meta" id="updatedMeta"></span>
   </div>
 
@@ -335,7 +338,7 @@
   <div class="tab-panel full-only" id="tab-sync">
     <div class="card highlight" id="gistConnectedCard" style="display:none;">
       <div class="card-title">
-        <span id="gistRoleHeading">✅ GitHub Gist подключён</span>
+        <span id="gistRoleHeading" class="btn-row">GitHub Gist</span>
         <span class="hint" id="gistStatusDetail"></span>
       </div>
       <div class="field" id="hostInviteBox" style="margin-bottom:10px;">
@@ -343,11 +346,11 @@
         <textarea id="joinInviteOut" readonly></textarea>
         <span class="hint" data-i18n="joinInviteHint">Другим участникам не нужен аккаунт GitHub — они вставляют этот код JOIN:... и сразу подключаются. Код содержит Gist-токен (только с правом gist), не публикуйте его публично.</span>
         <div class="row-actions">
-          <button class="primary" id="copyJoinBtn" data-i18n="copyJoinBtn">📋 Скопировать приглашение JOIN</button>
+          <button class="primary" id="copyJoinBtn"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copyJoinBtn">Скопировать приглашение JOIN</span></button>
         </div>
       </div>
       <div class="row-actions" style="margin-top:0;margin-bottom:10px;">
-        <button id="syncNowBtn" data-i18n="syncNowBtn">↻ Синхронизировать сейчас</button>
+        <button id="syncNowBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span data-i18n="syncNowBtn">Синхронизировать сейчас</span></button>
         <button class="danger-outline" id="disconnectGistBtn" data-i18n="disconnectBtn">Отключить Gist</button>
       </div>
       <div class="form-grid" style="margin-top:8px;">
@@ -371,20 +374,20 @@
         <div class="step-box" style="margin-bottom:10px;">
           <div><span class="step-num">1</span><b data-i18n="step1Title">Создайте токен GitHub (только право gist)</b></div>
           <p class="hint" data-i18n="step1Hint">Нажмите кнопку — откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...</p>
-          <div class="row-actions" style="margin-top:2px;"><button id="openGithubTokenBtn" data-i18n="openGhBtn">🔗 Открыть страницу токена GitHub</button></div>
+          <div class="row-actions" style="margin-top:2px;"><button id="openGithubTokenBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="openGhBtn">Открыть страницу токена GitHub</span></button></div>
         </div>
         <div class="step-box">
           <div><span class="step-num">2</span><b data-i18n="step2Title">Вставьте токен и создайте приватный Gist</b></div>
           <div class="field"><label for="wizardTokenInput" data-i18n="tokenLbl">GitHub токен (ghp_...)</label><input id="wizardTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" /></div>
           <div class="field"><label for="wizardMyName" data-i18n="myNameLbl">Ваше имя</label><input id="wizardMyName" type="text" /></div>
-          <div class="row-actions" style="margin-top:4px;"><button class="primary" id="createGistBtn" data-i18n="createGistBtn">⚡ Создать семейный Gist</button></div>
+          <div class="row-actions" style="margin-top:4px;"><button class="primary" id="createGistBtn"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span data-i18n="createGistBtn">Создать семейный Gist</span></button></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-title"><span data-i18n="joinTitle">Присоединиться к семье (2–6-й ПК)</span></div>
         <div class="step-box">
-          <div><span class="step-num">✓</span><b data-i18n="joinSub">Аккаунт GitHub не нужен — вставьте код JOIN:...</b></div>
+          <div><span class="step-num">1</span><b data-i18n="joinSub">Аккаунт GitHub не нужен — вставьте код JOIN:...</b></div>
           <p class="hint" data-i18n="joinHint">Попросите хоста нажать «Скопировать приглашение JOIN» на его ПК и прислать вам строчку.</p>
           <div class="field"><label for="joinMyName" data-i18n="myNameLbl">Ваше имя</label><input id="joinMyName" type="text" /></div>
           <div class="field"><label for="joinCodeInput" data-i18n="joinCodeLbl">Код приглашения (JOIN:...)</label><textarea id="joinCodeInput" placeholder="JOIN:..."></textarea></div>
@@ -455,7 +458,7 @@
 
     <div class="card">
       <div class="card-title"><span data-i18n="calTitle">Калибровка точности</span></div>
-      <div class="row-actions" style="margin-top:0;margin-bottom:12px;"><button class="primary" id="calAgyAutoBtn" data-i18n="calAutoBtn">⚡ Откалибровать сейчас по живому agy</button></div>
+      <div class="row-actions" style="margin-top:0;margin-bottom:12px;"><button class="primary" id="calAgyAutoBtn"><svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span data-i18n="calAutoBtn">Откалибровать сейчас по живому agy</span></button></div>
       <div class="form-grid">
         <div class="field"><label for="calRemPct" data-i18n="calRemLbl">Или введите «Осталось %» из Google (неделя)</label><input id="calRemPct" type="number" min="0" max="99" step="1" placeholder="85" /></div>
         <div class="field">
@@ -541,6 +544,17 @@ return { App: Za, applyDocumentTheme: n_, applyHostFonts: a_, applyHostStyleVari
 const { App, applyDocumentTheme, applyHostStyleVariables } = __MCP_APPS_SDK__;
 const app = new App({ name: 'Limit Share', version: '1.1.0' }, {});
 
+const SVG_ICONS = {
+  ok: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>',
+  warning: '<svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  danger: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+  host: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  member: '<svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  mini: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>',
+  expand: '<svg class="icon" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  close: '<svg class="icon" style="width:12px;height:12px" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+};
+
 const MODEL_COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#818cf8', '#2dd4bf', '#f97316'];
 
 const I18N = {
@@ -554,14 +568,14 @@ const I18N = {
     dailyChartTitle: 'Расход по дням (QU) — все участники', dailyChartHint: 'Наведите на столбец для разбивки по людям',
     joinInviteLbl: 'Код приглашения для других участников (отправьте в личку в Telegram / WhatsApp)',
     joinInviteHint: 'Другим участникам не нужен аккаунт GitHub — они вставляют этот код JOIN:... и сразу подключаются. Код содержит Gist-токен (только право gist), не публикуйте его публично.',
-    copyJoinBtn: '📋 Скопировать приглашение JOIN', syncNowBtn: '↻ Синхронизировать сейчас', disconnectBtn: 'Отключить Gist',
+    copyJoinBtn: 'Скопировать приглашение JOIN', syncNowBtn: 'Синхронизировать сейчас', disconnectBtn: 'Отключить Gist',
     intervalLbl: 'Частота автосинхронизации', saveIntervalBtn: 'Сохранить интервал',
     hostSetupTitle: 'Создать синхронизацию (Хост — 1-й ПК)',
     step1Title: 'Создайте токен GitHub (только право gist)',
     step1Hint: 'Нажмите кнопку — откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...',
-    openGhBtn: '🔗 Открыть страницу токена GitHub',
+    openGhBtn: 'Открыть страницу токена GitHub',
     step2Title: 'Вставьте токен и создайте приватный Gist', tokenLbl: 'GitHub токен (ghp_...)', myNameLbl: 'Ваше имя',
-    createGistBtn: '⚡ Создать семейный Gist',
+    createGistBtn: 'Создать семейный Gist',
     joinTitle: 'Присоединиться к семье (2–6-й ПК)', joinSub: 'Аккаунт GitHub не нужен — вставьте код JOIN:...',
     joinHint: 'Попросите хоста нажать «Скопировать приглашение JOIN» на его ПК и прислать вам строчку.',
     joinCodeLbl: 'Код приглашения (JOIN:...)', joinBtn: 'Подключиться',
@@ -574,7 +588,7 @@ const I18N = {
     warnLbl: 'Жёлтое предупреждение (% от доли)', cycleDayLbl: 'День обновления подписки (1–28)',
     wkBudgetLbl: 'Недельный бюджет 100% (QU) — авто по agy', proxyLbl: 'Прокси (авто из Windows, если пусто)',
     agyPathLbl: 'Путь к agy.exe (автоопределение, если пусто)', saveSettingsBtn: 'Сохранить настройки',
-    calTitle: 'Калибровка точности', calAutoBtn: '⚡ Откалибровать сейчас по живому agy',
+    calTitle: 'Калибровка точности', calAutoBtn: 'Откалибровать сейчас по живому agy',
     calRemLbl: 'Или введите «Осталось %» из Google (неделя)', calScopeLbl: 'Чей расход учтён?',
     calScopeAll: 'Все синхронизированные участники', calScopeMine: 'Только мой ПК', calManualBtn: 'Применить ручную калибровку',
     remPrefix: 'Осталось', resetIn: '· сброс через', freeLbl: 'Свободно', yourLimitMarker: 'Ваша граница',
@@ -586,9 +600,9 @@ const I18N = {
     otherDevicesTitle: 'Другие устройства (без синхр.)', otherDevicesWhy: 'Расход сверх ваших логов',
     waitingMembers: 'Ожидание синхр.', noMembersYet: 'пока не подключены',
     noModelsYet: 'За этот месяц запросов к моделям ещё не зафиксировано.',
-    compactBtn: '◫ Мини', expandBtn: '◰ Развернуть', hostBadge: '👑 Хост · GitHub Gist подключён', memberBadge: '👤 Участник · подключён к хосту',
+    compactBtn: 'Мини', expandBtn: 'Развернуть', hostBadge: 'Хост · GitHub Gist подключён', memberBadge: 'Участник · подключён к хосту',
     agyExact: 'agy точно', noAgy: 'Без agy', agySyncedAt: 'Синхр. с Google в',
-    dedupExact: '✓ Точно (без дубл.)', dedupHybrid: '✓ Гибрид agy (без дубл.)', dedupLocal: 'Локальные логи',
+    dedupExact: 'Точно (без дубл.)', dedupHybrid: 'Гибрид agy (без дубл.)', dedupLocal: 'Локальные логи',
     srcLocal: 'Этот ПК', srcGist: 'GitHub Gist', srcFolder: 'Общая папка', srcCode: 'Код FQ3', srcManual: 'Вручную',
     periodWord: 'Период', daysLeft: 'ост.', dUnit: 'дн.', pplUnit: 'участн.', baseWord: 'база',
     statusOk: (sh, n) => `В пределах вашей доли ${sh}% (1 из ${n})`,
@@ -608,14 +622,14 @@ const I18N = {
     dailyChartTitle: 'Daily Usage (QU) — All Members', dailyChartHint: 'Hover a bar for per-member breakdown',
     joinInviteLbl: 'Family invite code (send privately via Telegram / WhatsApp)',
     joinInviteHint: 'Other members do NOT need a GitHub account — they just paste JOIN:... and connect immediately. Contains your gist-only token; keep it private.',
-    copyJoinBtn: '📋 Copy JOIN Invite', syncNowBtn: '↻ Sync Now', disconnectBtn: 'Disconnect Gist',
+    copyJoinBtn: 'Copy JOIN Invite', syncNowBtn: 'Sync Now', disconnectBtn: 'Disconnect Gist',
     intervalLbl: 'Auto-sync interval', saveIntervalBtn: 'Save Interval',
     hostSetupTitle: 'Create Family Sync (Host — PC #1)',
     step1Title: 'Create a GitHub token (gist scope only)',
     step1Hint: 'Click below — GitHub opens with only the "gist" scope pre-checked (no repo access). Click Generate token and copy ghp_...',
-    openGhBtn: '🔗 Open GitHub Token Page',
+    openGhBtn: 'Open GitHub Token Page',
     step2Title: 'Paste token & auto-create private Gist', tokenLbl: 'GitHub Token (ghp_...)', myNameLbl: 'Your name',
-    createGistBtn: '⚡ Create Private Family Gist',
+    createGistBtn: 'Create Private Family Gist',
     joinTitle: 'Join a Family (PC #2–6)', joinSub: 'No GitHub account needed — paste JOIN:...',
     joinHint: 'Ask your host to click "Copy JOIN Invite" on their PC and send you the code.',
     joinCodeLbl: 'Invite Code (JOIN:...)', joinBtn: 'Join Family',
@@ -628,7 +642,7 @@ const I18N = {
     warnLbl: 'Warning threshold (% of share)', cycleDayLbl: 'Billing reset day (1–28)',
     wkBudgetLbl: 'Weekly 100% budget (QU) — auto via agy', proxyLbl: 'Proxy (auto from Windows if empty)',
     agyPathLbl: 'Path to agy.exe (auto-detected if empty)', saveSettingsBtn: 'Save Settings',
-    calTitle: 'Accuracy Calibration', calAutoBtn: '⚡ Auto-calibrate from live agy',
+    calTitle: 'Accuracy Calibration', calAutoBtn: 'Auto-calibrate from live agy',
     calRemLbl: 'Or enter "Remaining %" from Google (weekly)', calScopeLbl: 'Whose usage is included?',
     calScopeAll: 'All synced members', calScopeMine: 'Only this PC', calManualBtn: 'Apply Manual Calibration',
     remPrefix: 'Remaining', resetIn: '· resets in', freeLbl: 'Free', yourLimitMarker: 'Your cap',
@@ -640,9 +654,9 @@ const I18N = {
     otherDevicesTitle: 'Other devices (unsynced)', otherDevicesWhy: 'Usage beyond local logs',
     waitingMembers: 'Awaiting sync', noMembersYet: 'not connected yet',
     noModelsYet: 'No model calls recorded this billing month yet.',
-    compactBtn: '◫ Mini', expandBtn: '◰ Expand', hostBadge: '👑 Host · GitHub Gist Connected', memberBadge: '👤 Member · Connected to Host',
+    compactBtn: 'Mini', expandBtn: 'Expand', hostBadge: 'Host · GitHub Gist Connected', memberBadge: 'Member · Connected to Host',
     agyExact: 'agy live', noAgy: 'No agy', agySyncedAt: 'Synced with Google at',
-    dedupExact: '✓ Exact (no double-count)', dedupHybrid: '✓ Hybrid agy (no double-count)', dedupLocal: 'Local logs',
+    dedupExact: 'Exact (no double-count)', dedupHybrid: 'Hybrid agy (no double-count)', dedupLocal: 'Local logs',
     srcLocal: 'This PC', srcGist: 'GitHub Gist', srcFolder: 'Shared Folder', srcCode: 'FQ3 Code', srcManual: 'Manual',
     periodWord: 'Cycle', daysLeft: 'left', dUnit: 'd', pplUnit: 'members', baseWord: 'base',
     statusOk: (sh, n) => `Within your ${sh}% share (1 of ${n})`,
@@ -679,7 +693,7 @@ function applyStaticI18n() {
     if (t[k] !== undefined) el.placeholder = t[k];
   });
   document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
-  $('compactToggleBtn').textContent = compactMode ? t.expandBtn : t.compactBtn;
+  $('compactToggleBtn').innerHTML = (compactMode ? SVG_ICONS.expand : SVG_ICONS.mini) + '<span>' + (compactMode ? t.expandBtn : t.compactBtn) + '</span>';
   document.body.classList.toggle('compact', compactMode);
 }
 
@@ -907,7 +921,7 @@ function renderSplitAndCards(data) {
       card.innerHTML = `
         <div class="member-head">
           <span class="member-name"><span class="swatch" style="background:${m.color}"></span>${esc(m.name)}</span>
-          <span class="member-cap">${t.shareLbl}: ${m.sharePercent}% ${m.canRemove ? `<button class="icon-btn" data-remove="${esc(m.id)}" data-src="${esc(m.source)}" data-file="${esc(m.fileName || '')}">✕</button>` : ''}</span>
+          <span class="member-cap">${t.shareLbl}: ${m.sharePercent}% ${m.canRemove ? `<button class="icon-btn" data-remove="${esc(m.id)}" data-src="${esc(m.source)}" data-file="${esc(m.fileName || '')}">${SVG_ICONS.close}</button>` : ''}</span>
         </div>
         <div><span class="big-num">${mainPct.toFixed(1)}%</span><span class="big-sub">(${ofShare.toFixed(1)}% ${t.ofShare})</span></div>
         <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, ofShare)}%;background:${barColor}"></div></div>
@@ -1014,7 +1028,7 @@ function render(data) {
   $('gistConnectedCard').style.display = gistReady ? 'block' : 'none';
   $('gistSetupCards').style.display = gistReady ? 'none' : 'grid';
   if (gistReady) {
-    $('gistRoleHeading').textContent = isHost ? t.hostBadge : t.memberBadge;
+    $('gistRoleHeading').innerHTML = (isHost ? SVG_ICONS.host : SVG_ICONS.member) + '<span>' + esc(isHost ? t.hostBadge : t.memberBadge) + '</span>';
     $('hostInviteBox').style.display = isHost ? 'flex' : 'none';
     $('gistStatusDetail').textContent = sync.message || '';
     $('joinInviteOut').value = sync.joinCode || '';
@@ -1025,10 +1039,10 @@ function render(data) {
   // Localized status banner
   const banner = $('statusBanner');
   banner.className = 'banner ' + (s.statusLevel || 'ok');
-  const icon = s.statusLevel === 'danger' ? '⛔ ' : (s.statusLevel === 'warning' ? '⚠️ ' : '✅ ');
+  const iconSvg = s.statusLevel === 'danger' ? SVG_ICONS.danger : (s.statusLevel === 'warning' ? SVG_ICONS.warning : SVG_ICONS.ok);
   const stMsg = s.statusLevel === 'danger' ? t.statusDanger(s.mySharePercent)
     : (s.statusLevel === 'warning' ? t.statusWarn(s.mySharePercent) : t.statusOk(s.mySharePercent, s.effectiveMemberCount));
-  $('statusText').textContent = icon + stMsg;
+  $('statusText').innerHTML = iconSvg + '<span>' + esc(stMsg) + '</span>';
 
   document.querySelectorAll('.count-pill').forEach((p) => {
     p.classList.toggle('active', Number(p.dataset.count) === Number(s.effectiveMemberCount) && s.equalSplit);
