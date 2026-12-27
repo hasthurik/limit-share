@@ -828,8 +828,18 @@ function renderSplitAndCards(data) {
   const poolTag = isTp ? 'Claude & GPT' : 'Gemini';
   $('splitCardTitle').textContent = `${poolTag} — ${isWeek ? t.weekLbl : t.monthBtn} · ${s.effectiveMemberCount} ${t.pplUnit}`;
   $('combinedHeadline').textContent = `${combined.toFixed(1)}% / 100%`;
-  $('midLabel').style.left = `${myShare}%`;
-  $('midLabel').textContent = `${t.yourLimitMarker} ${myShare}%`;
+  const midLbl = $('midLabel');
+  midLbl.textContent = `${t.yourLimitMarker} ${myShare}%`;
+  if (myShare >= 88) {
+    midLbl.style.left = `${Math.min(100, myShare)}%`;
+    midLbl.style.transform = 'translateX(-100%)';
+  } else if (myShare <= 12) {
+    midLbl.style.left = `${Math.max(0, myShare)}%`;
+    midLbl.style.transform = 'translateX(0)';
+  } else {
+    midLbl.style.left = `${myShare}%`;
+    midLbl.style.transform = 'translateX(-50%)';
+  }
 
   const bar = $('splitBar');
   const legend = $('splitLegend');
@@ -864,9 +874,11 @@ function renderSplitAndCards(data) {
     legend.appendChild(item);
   }
 
-  const marker = document.createElement('div');
-  marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
-  bar.appendChild(marker);
+  if (myShare > 0 && myShare < 99.5) {
+    const marker = document.createElement('div');
+    marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
+    bar.appendChild(marker);
+  }
 
   const freeItem = document.createElement('span');
   freeItem.className = 'legend-item';
