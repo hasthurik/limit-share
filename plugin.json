@@ -1,8 +1,8 @@
 {
   "name": "limit-share",
   "displayName": "Limit Share",
-  "version": "1.0.0",
-  "description": "Точный контроль и деление лимитов Google Antigravity на 1–6+ участников: живые квоты Google через agy CLI (Gemini + Claude/GPT), автосинхронизация через приватный GitHub Gist по коду JOIN, режимы «Каждый отдельно» и «Я / Остальные», защита от дублирования.",
+  "version": "1.1.0",
+  "description": "Live Google Antigravity quota monitor & family/team limit sharing (1–6+ members): exact Gemini & Claude/GPT quotas via agy CLI, RU/EN UI switcher, combined all-models usage donut chart, compact mini-strip mode, and zero-conflict GitHub Gist sync.",
   "logo": "assets/logo.jpg",
   "suggestedPrompts": [
     "Открой панель Limit Share",

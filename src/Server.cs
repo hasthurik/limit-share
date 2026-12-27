@@ -131,7 +131,7 @@ namespace LimitShareServer
                             { "serverInfo", new Dictionary<string, object>
                                 {
                                     { "name", "limit-share" },
-                                    { "version", "1.0.0" }
+                                    { "version", "1.1.0" }
                                 }
                             }
                         };
@@ -301,7 +301,9 @@ namespace LimitShareServer
                                 { "gistToken", new Dictionary<string, object> { { "type", "string" } } },
                                 { "gistSyncIntervalMinutes", new Dictionary<string, object> { { "type", "number" } } },
                                 { "agyPath", new Dictionary<string, object> { { "type", "string" } } },
-                                { "proxyUrl", new Dictionary<string, object> { { "type", "string" } } }
+                                { "proxyUrl", new Dictionary<string, object> { { "type", "string" } } },
+                                { "language", new Dictionary<string, object> { { "type", "string" } } },
+                                { "compactMode", new Dictionary<string, object> { { "type", "boolean" } } }
                             }
                         }
                     }
@@ -473,6 +475,13 @@ namespace LimitShareServer
                         settings["agyPath"] = Convert.ToString(args["agyPath"]).Trim().Trim('"');
                     if (args.ContainsKey("proxyUrl") && args["proxyUrl"] != null)
                         settings["proxyUrl"] = Convert.ToString(args["proxyUrl"]).Trim();
+                    if (args.ContainsKey("language") && args["language"] != null)
+                    {
+                        string lng = Convert.ToString(args["language"]).Trim().ToLowerInvariant();
+                        if (lng == "en" || lng == "ru") settings["language"] = lng;
+                    }
+                    if (args.ContainsKey("compactMode") && args["compactMode"] != null)
+                        settings["compactMode"] = Convert.ToBoolean(args["compactMode"]);
 
                     if (string.IsNullOrEmpty(Convert.ToString(settings["memberName"])))
                         settings["memberName"] = "Я";
@@ -525,6 +534,7 @@ namespace LimitShareServer
 
                     settings["gistId"] = newGistId;
                     settings["gistToken"] = token;
+                    settings["isHost"] = true;
                     SaveSettings(settings);
                     _lastGistEtag = "";
                     _lastPushedFingerprint = "";
@@ -558,6 +568,7 @@ namespace LimitShareServer
                         var settings = LoadSettings();
                         settings["gistId"] = ExtractGistId(Convert.ToString(inv["gistId"]));
                         settings["gistToken"] = Convert.ToString(inv["gistToken"]).Trim();
+                        settings["isHost"] = false;
                         if (!string.IsNullOrEmpty(mName)) settings["memberName"] = mName;
                         if (inv.ContainsKey("plannedMemberCount"))
                             settings["plannedMemberCount"] = (int)Clamp(ToDouble(inv["plannedMemberCount"], 2), 1, 10);
@@ -1427,6 +1438,9 @@ namespace LimitShareServer
             SetDefault(data, "gistSyncIntervalMinutes", 5);
             SetDefault(data, "agyPath", "");
             SetDefault(data, "proxyUrl", "");
+            SetDefault(data, "language", "ru");
+            SetDefault(data, "compactMode", false);
+            SetDefault(data, "isHost", true);
 
             return data;
         }
@@ -1965,7 +1979,7 @@ namespace LimitShareServer
                     { "monthCalls", m.MonthCalls },
                     { "lastSyncUtc", m.LastSyncUtc },
                     { "isFresh", m.IsFresh },
-                    { "canRemove", !m.IsMe && (m.Source == "gist" || m.Source == "code" || m.Source == "manual") }
+                    { "canRemove", !m.IsMe && (m.Source == "code" || m.Source == "manual" || (m.Source == "gist" && Convert.ToBoolean(settings["isHost"]))) }
                 });
             }
 
