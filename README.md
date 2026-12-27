@@ -1,61 +1,67 @@
-# Limit Share — Google Antigravity Quota Monitor & Family Sharing (v1.1)
+# Limit Share — Google Antigravity Plugin
 
-**Limit Share** — локальный UI-плагин (**MCP App**, интерфейс **RU / EN**) для Google Antigravity (Windows), который показывает **точные живые лимиты Google** (`Gemini` + `Claude & GPT`) и помогает честно делить общую подписку на **1–6+ участников** (50/50, 33/33/33, 25/25/25/25 или кастомные доли) — **без сторонних серверов, без Node.js/Python и без Google Drive**.
-
-> **English summary:** Local MCP App plugin for Google Antigravity (Windows) with live `agy CLI` quotas (Gemini + Claude/GPT), RU/EN UI toggle, combined all-models donut chart, compact side-pane mini mode, and zero-conflict private GitHub Gist sync for 2–6+ members.
+[Русский](#русский) | [English](#english)
 
 ---
 
-## Установка в 1 команду (Windows)
+## Русский
 
-Откройте **PowerShell** и вставьте одну строчку:
+### Для чего этот плагин
+**Limit Share** — локальный UI-плагин (MCP App, интерфейс RU / EN) для Google Antigravity на Windows. Он нужен тем, кто хочет:
+- видеть **точные живые лимиты Google** (отдельно **Gemini** и **Claude / GPT**, окна 5 часов и 7 дней) прямо внутри Antigravity;
+- **честно делить семейную или командную подписку** на 2–6+ человек (50/50, 33/33/33, 25/25/25/25 или кастомные доли) без двойного учёта при одновременной работе;
+- отслеживать расход по каждой модели на круговой диаграмме относительно своего выделенного лимита (за 5 часов, неделю или месяц) и держать компактную мини-плашку рядом с чатом.
 
+Не требует Node.js, Python, Google Drive или сторонних серверов.
+
+### Как установить (Windows)
+**Способ 1 — одной командой в PowerShell:**
 ```powershell
 irm https://raw.githubusercontent.com/hasthurik/limit-share/main/install-remote.ps1 | iex
 ```
+Скрипт сам установит плагин в `%USERPROFILE%\.gemini\config\plugins\limit-share` и при необходимости поставит официальный `agy` CLI для точных данных Google.
 
-Скрипт сам скачает плагин в `%USERPROFILE%\.gemini\config\plugins\limit-share`, установит нативный сервер (встроенный .NET Framework 4.x — Node.js и Python не нужны) и при необходимости поставит официальный `agy` CLI.
+**Способ 2 — двойным кликом:**
+Нажмите **Code -> Download ZIP**, распакуйте архив и запустите **`install.bat`**.
 
-> **Альтернатива двойным кликом:** нажмите **Code → Download ZIP**, распакуйте архив и запустите **`install.bat`**.
+После установки **перезапустите Antigravity App** — в левом меню и в `+` правой боковой панели появится **Limit Share**.
 
-После установки перезапустите **Antigravity App** — в левом меню появится **Limit Share** (и его же можно открыть в правой боковой панели через `+`).
-
----
-
-## Возможности (v1.1)
-- **Переключатель языка `RU | EN`** прямо в шапке плагина (сохраняется автоматически).
-- **Точные квоты Google в реальном времени** (`agy usage --json`):
-  - **Gemini Models** (неделя + 5 часов + точный таймер сброса)
-  - **Claude & GPT Models** (неделя + 5 часов + точный таймер сброса)
-  - Переключатель пула прямо на главной шкале: **`Gemini`** ↔ **`Claude / GPT`**.
-- **Общая круговая диаграмма по всем моделям** (Gemini + Claude/GPT вместе) + дневной график по участникам.
-- **Компактный мини-режим (`Мини` / `Mini`):** сворачивает плагин в узкую плашку (остаток Gemini, Claude/GPT и вашей доли), которую удобно держать постоянно открытой в правой панели рядом с чатом.
-  *(Совет: для кольца прямо у кнопки «Отправить» в самом окне чата также включите встроенную настройку Antigravity: **Settings → Appearance → Advanced Settings → Context and quota indicator**.)*
-- **Гибкое деление на 2–6+ участников:** быстрые кнопки `2 (50%)` · `3 (33%)` · `4 (25%)` · `5 (20%)` · `6 (17%)` и режимы **«Каждый отдельно»** ↔ **«Я / Остальные»**.
-- **Защита от двойного учёта при одновременной работе:** сумма долей синхронизированных ПК строго равна реальному расходу Google ($U_i / \sum U \cdot G_{\text{used}}$).
+### Как пользоваться
+- **Автономно (1 ПК):** работает сразу после установки. Выберите `1 (100%)` или нужное число участников — плагин автоматически покажет живые квоты Google и ваш расход по моделям.
+- **Компактный режим:** нажмите **«Мини»** в шапке плагина, чтобы свернуть его в узкую плашку и держать открытой в правой панели рядом с чатом.
+- **Синхронизация на 2–6+ ПК (через приватный GitHub Gist):**
+  1. **Хост (1-й ПК):** откройте вкладку **«Синхронизация (GitHub Gist)»** -> нажмите **«Открыть страницу токена GitHub»** (уже выбрана только галочка `gist`) -> скопируйте токен -> нажмите **«Создать семейный Gist»** -> скопируйте код приглашения `JOIN:...` и отправьте участникам в личку.
+  2. **Остальные участники (2–6-й ПК, аккаунт GitHub не нужен):** откройте вкладку **«Синхронизация»** -> вставьте код `JOIN:...`, введите своё имя и нажмите **«Подключиться»**.
+  3. **Управление:** только у хоста есть кнопки удаления участников и генерация приглашений; в любой момент хост может отозвать токен на GitHub.
 
 ---
 
-## Синхронизация семьи / команды (приватный GitHub Gist, без доп. программ)
+## English
 
-Авторизация в GitHub **не обязательна** — плагин сразу работает локально. Для автосинхронизации между 2–6 ПК откройте вкладку **«Синхронизация (GitHub Gist)»**:
+### What this plugin does
+**Limit Share** is a local UI plugin (MCP App, RU / EN interface) for Google Antigravity on Windows. It helps you:
+- monitor **exact live Google quotas** (**Gemini** and **Claude / GPT** separately, 5-hour and weekly windows) directly inside Antigravity;
+- **fairly split a shared family or team subscription** across 2–6+ members (50/50, 33/33/33, 25/25/25/25, or custom shares) with zero double-counting during simultaneous use;
+- track per-model consumption on a donut chart relative to your allocated quota (5-hour, weekly, or monthly) and keep a compact mini-strip pinned beside your chat.
 
-### 1. Организатор / Хост (1-й ПК — 1 раз за 30 секунд)
-1. Нажмите **«Открыть страницу токена GitHub»** — GitHub откроется с уже отмеченной единственной галочкой **`gist`** *(к репозиториям кода доступа нет)*. Нажмите **Generate token** и скопируйте `ghp_...`.
-2. Вставьте токен, введите имя и нажмите **«Создать семейный Gist»** *(создаётся приватный Secret Gist с `"public": false`)*.
-3. Нажмите **«Скопировать приглашение JOIN»** и отправьте строчку `JOIN:...` остальным участникам в личку.
+Requires no Node.js, Python, Google Drive, or external servers.
 
-### 2. Остальные участники (2–6-й ПК — аккаунт GitHub НЕ нужен)
-1. Установите плагин командой выше (или через `install.bat`).
-2. Откройте **Limit Share → Синхронизация** → вставьте код **`JOIN:...`**, введите имя и нажмите **«Подключиться»**.
+### How to install (Windows)
+**Option 1 — one-line PowerShell install:**
+```powershell
+irm https://raw.githubusercontent.com/hasthurik/limit-share/main/install-remote.ps1 | iex
+```
+The script automatically installs the plugin to `%USERPROFILE%\.gemini\config\plugins\limit-share` and installs the official `agy` CLI if needed for exact Google quota data.
 
-### Роли: Хост vs Участник
-- Создатель Gist получает роль **Хост**: только у него в интерфейсе отображаются код приглашения `JOIN` и кнопки удаления участников из общего Gist, а также только он владеет Gist и токеном на GitHub (в любой момент может отозвать токен на GitHub, полностью закрыв доступ).
-- Присоединившиеся по `JOIN:...` получают роль **Участник** (без кнопок удаления других участников в интерфейсе).
+**Option 2 — double-click install:**
+Click **Code -> Download ZIP**, extract the archive, and double-click **`install.bat`**.
 
----
+After installation, **restart Antigravity App** — **Limit Share** will appear in the left sidebar and in the side pane `+` menu.
 
-## Безопасность и приватность
-- Тексты переписок никуда не отправляются — в приватном Secret Gist хранятся только числовые агрегаты расхода.
-- Токен GitHub хранится только локально в `%USERPROFILE%\.gemini\antigravity\plugin_data\limit-share\settings.json`.
-- Исходный код полностью открыт: [src/Server.cs](src/Server.cs) и [ui/app.template.html](ui/app.template.html).
+### How to use
+- **Standalone (1 PC):** works immediately after installation. Pick `1 (100%)` or your group size — the plugin displays live Google quotas and your per-model breakdown automatically.
+- **Compact mode:** click **Mini** in the plugin header to collapse it into a narrow live strip you can keep open in the right side pane next to your chat.
+- **Sync across 2–6+ PCs (via private GitHub Gist):**
+  1. **Host (PC #1):** open the **Sync (GitHub Gist)** tab -> click **Open GitHub Token Page** (`gist` scope is pre-selected) -> copy the token -> click **Create Private Family Gist** -> copy the `JOIN:...` invite code and send it privately to members.
+  2. **Other members (PC #2–6, no GitHub account required):** open the **Sync** tab -> paste the `JOIN:...` code, enter your name, and click **Join Family**.
+  3. **Management:** only the host sees invite generation and member removal controls, and can revoke the token on GitHub at any time.

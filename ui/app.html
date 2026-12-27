@@ -691,6 +691,8 @@ let poolView = 'gemini';
 let donutWindow = 'week'; // '5h' | 'week' | 'month'
 let lang = 'ru';
 let compactMode = false;
+let langLockedByUser = false;
+let compactLockedByUser = false;
 
 const $ = (id) => document.getElementById(id);
 const T = () => I18N[lang] || I18N.ru;
@@ -1029,8 +1031,8 @@ function render(data) {
   const tok = data.meTokens || {};
 
   if (!formDirty) {
-    if (set.language === 'en' || set.language === 'ru') lang = set.language;
-    if (typeof set.compactMode === 'boolean') compactMode = set.compactMode;
+    if (!langLockedByUser && (set.language === 'en' || set.language === 'ru')) lang = set.language;
+    if (!compactLockedByUser && typeof set.compactMode === 'boolean') compactMode = set.compactMode;
   }
   applyStaticI18n();
   const t = T();
@@ -1152,7 +1154,7 @@ function render(data) {
     $('setMyShare').value = set.mySharePercent ?? 50;
     $('setWarnPct').value = set.warnThresholdPercent ?? 80;
     $('setWeeklyBudget').value = set.weeklyBudgetUnits ?? 9500;
-    $('monthBudgetHint').textContent = `Month (×4.33) ≈ ${Math.round((set.weeklyBudgetUnits ?? 9500) * 4.33)} QU`;
+    $('monthBudgetHint').textContent = (lang === 'en' ? 'Month (×4.33) ≈ ' : 'Месяц (×4.33) ≈ ') + `${Math.round((set.weeklyBudgetUnits ?? 9500) * 4.33)} QU`;
     $('setCycleDay').value = set.billingCycleDay ?? 1;
     $('setAgyPath').value = set.agyPath || '';
     $('setProxyUrl').value = set.proxyUrl || '';
@@ -1177,21 +1179,25 @@ async function callServer(name, args = {}) {
   }
 }
 
-// Language switcher
+// Language switcher (instant UI switch + non-blocking server persistence)
 document.querySelectorAll('[data-lang]').forEach((btn) => {
   btn.addEventListener('click', () => {
     lang = btn.dataset.lang;
+    langLockedByUser = true;
+    if (latestData && latestData.settings) latestData.settings.language = lang;
     applyStaticI18n();
     if (latestData) render(latestData);
-    callServer('app_save_settings', { language: lang });
+    app.callServerTool({ name: 'app_save_settings', arguments: { language: lang } }).catch(() => {});
   });
 });
 
-// Compact mini-strip toggle
+// Compact mini-strip toggle (instant UI switch + non-blocking server persistence)
 $('compactToggleBtn').addEventListener('click', () => {
   compactMode = !compactMode;
+  compactLockedByUser = true;
+  if (latestData && latestData.settings) latestData.settings.compactMode = compactMode;
   applyStaticI18n();
-  callServer('app_save_settings', { compactMode });
+  app.callServerTool({ name: 'app_save_settings', arguments: { compactMode } }).catch(() => {});
 });
 
 document.querySelectorAll('[data-donut]').forEach((btn) => {
