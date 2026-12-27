@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "quota": {
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "bin\\limit-share-server.exe",
+        "--plugin-root=${PLUGIN_ROOT}",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

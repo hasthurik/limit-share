@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Limit Share</title>
+<style>
+  :root {
+    --bg-1: var(--color-background-primary, #0f172a);
+    --bg-2: var(--color-background-secondary, #1e293b);
+    --bg-3: var(--color-background-tertiary, #334155);
+    --txt-1: var(--color-text-primary, #f8fafc);
+    --txt-2: var(--color-text-secondary, #94a3b8);
+    --txt-3: var(--color-text-tertiary, #64748b);
+    --brd: var(--color-border-primary, rgba(148, 163, 184, 0.22));
+    --ok: var(--color-text-success, #22c55e);
+    --warn: var(--color-text-warning, #f59e0b);
+    --err: var(--color-text-danger, #ef4444);
+    --me: #38bdf8;
+    --me-dim: rgba(56, 189, 248, 0.16);
+    --partner: #a78bfa;
+    --radius: 12px;
+    --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-1); color: var(--txt-1); font-family: var(--font); font-size: 13px; line-height: 1.45; padding: 16px; min-height: 100vh; }
+  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+
+  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .title-group { display: flex; align-items: center; gap: 10px; }
+  .logo-ring {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(#38bdf8 0deg 116deg, transparent 116deg 122deg, #a78bfa 122deg 236deg, transparent 236deg 242deg, #34d399 242deg 354deg, transparent 354deg 360deg);
+    position: relative;
+  }
+  .logo-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--bg-1); }
+  h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { font-size: 11.5px; color: var(--txt-2); }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--bg-2); border: 1px solid var(--brd); color: var(--txt-2); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.err { background: var(--err); }
+  .dot.muted { background: var(--txt-3); }
+
+  button {
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    border-radius: 8px; padding: 6px 12px; border: 1px solid var(--brd);
+    background: var(--bg-2); color: var(--txt-1); transition: opacity .15s, border-color .15s, transform .08s;
+  }
+  button:hover { border-color: var(--me); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--me); color: #082f49; border-color: transparent; }
+  button.primary:hover { opacity: 0.92; }
+  button.secondary { background: var(--bg-3); }
+  button.danger-outline { border-color: rgba(239,68,68,0.45); color: var(--err); }
+  button.icon-btn { padding: 2px 7px; font-size: 11px; border-radius: 6px; background: transparent; color: var(--txt-3); border-color: transparent; }
+  button.icon-btn:hover { color: var(--err); border-color: rgba(239,68,68,0.35); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 14px; border-radius: var(--radius); border: 1px solid var(--brd); font-weight: 600; }
+  .banner.ok { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: var(--ok); }
+  .banner.warning { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
+  .banner.danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: var(--err); }
+  .banner-meta { font-size: 11.5px; font-weight: 500; color: var(--txt-2); }
+
+  .card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 14px; }
+  .card.highlight { border-color: rgba(56, 189, 248, 0.42); }
+  .card-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-2); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .seg-switch { display: inline-flex; background: var(--bg-1); border: 1px solid var(--brd); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--txt-2); padding: 3px 9px; font-size: 11px; border-radius: 6px; }
+  .seg-btn.active { background: var(--bg-3); color: var(--txt-1); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  @media (max-width: 580px) { .grid-2, .members-grid { grid-template-columns: 1fr; } body { padding: 10px; } }
+
+  .agy-pool { background: var(--bg-1); border: 1px solid var(--brd); border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .agy-pool-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12.5px; }
+  .agy-row { display: flex; flex-direction: column; gap: 3px; }
+  .agy-row-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; gap: 8px; }
+  .agy-rem { font-weight: 700; color: var(--ok); }
+  .agy-rem.warn { color: var(--warn); }
+  .agy-rem.err { color: var(--err); }
+  .agy-reset { font-size: 11px; color: var(--txt-3); }
+  .thin-track { height: 6px; border-radius: 99px; background: var(--bg-2); overflow: hidden; border: 1px solid var(--brd); }
+  .thin-fill { height: 100%; border-radius: 99px; background: var(--ok); transition: width .35s ease; }
+  .thin-fill.warn { background: var(--warn); }
+  .thin-fill.err { background: var(--err); }
+
+  .split-bar-wrap { position: relative; margin: 10px 0 8px; padding-top: 18px; }
+  .split-bar { height: 22px; width: 100%; border-radius: 999px; overflow: hidden; background: var(--bg-1); border: 1px solid var(--brd); display: flex; position: relative; }
+  .bar-seg { height: 100%; transition: width .35s ease; }
+  .mid-marker { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--txt-1); box-shadow: 0 0 6px rgba(0,0,0,0.45); pointer-events: none; z-index: 3; }
+  .mid-label { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--txt-1); white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--txt-2); margin-top: 8px; align-items: center; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .dedup-tag { margin-left: auto; font-size: 11px; color: var(--ok); background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.28); padding: 2px 8px; border-radius: 999px; }
+
+  .family-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); }
+  .count-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .count-pill { padding: 4px 10px; font-size: 11.5px; border-radius: 999px; background: var(--bg-1); border: 1px solid var(--brd); color: var(--txt-2); }
+  .count-pill.active { background: var(--me-dim); border-color: var(--me); color: var(--txt-1); }
+  .add-inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .add-inline input { width: 170px; padding: 5px 9px; font-size: 12px; }
+
+  .member-card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 14px; border-top-width: 3px; }
+  .member-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+  .member-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .member-cap { font-size: 11.5px; color: var(--txt-2); display: flex; align-items: center; gap: 4px; }
+  .big-num { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .big-sub { font-size: 11.5px; color: var(--txt-2); margin-left: 4px; font-weight: 500; }
+  .mini-track { height: 8px; border-radius: 999px; background: var(--bg-1); overflow: hidden; margin: 9px 0 7px; border: 1px solid var(--brd); }
+  .mini-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--txt-2); margin-top: 4px; gap: 8px; }
+  .stat-row strong { color: var(--txt-1); text-align: right; }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--brd); padding-bottom: 8px; flex-wrap: wrap; }
+  .tab { padding: 6px 12px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: var(--txt-2); font-weight: 600; font-size: 12px; }
+  .tab.active { background: var(--bg-2); border-color: var(--brd); color: var(--txt-1); }
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
+
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 126px; padding-top: 12px; overflow-x: auto; }
+  .bar-col { flex: 1; min-width: 24px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+  .bar-stack { width: 100%; max-width: 26px; display: flex; flex-direction: column-reverse; border-radius: 5px 5px 0 0; overflow: hidden; background: rgba(148,163,184,0.08); }
+  .bar-lbl { font-size: 10px; color: var(--txt-3); }
+
+  .model-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--brd); }
+  .model-row:last-child { border-bottom: none; }
+  .model-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .model-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; word-break: break-all; }
+  .pool-badge { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--bg-3); color: var(--txt-2); margin-left: 6px; }
+  .model-bar { height: 5px; border-radius: 99px; background: var(--bg-1); overflow: hidden; }
+  .model-bar-fill { height: 100%; background: var(--me); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 11.5px; color: var(--txt-2); font-weight: 600; }
+  input, select, textarea { background: var(--bg-1); color: var(--txt-1); border: 1px solid var(--brd); border-radius: 8px; padding: 7px 10px; font-family: inherit; font-size: 12.5px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--me); }
+  textarea { resize: vertical; min-height: 56px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+  .hint { font-size: 11px; color: var(--txt-3); }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .step-box { background: var(--bg-1); border: 1px solid var(--brd); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .step-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--me-dim); color: var(--me); font-weight: 800; font-size: 11px; margin-right: 6px; }
+  .toast { padding: 8px 12px; border-radius: 8px; background: var(--me-dim); border: 1px solid rgba(56,189,248,0.4); color: var(--txt-1); font-size: 12px; display: none; }
+  .toast.show { display: block; }
+  .code-box { background: var(--bg-1); border: 1px solid var(--brd); border-radius: 8px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; word-break: break-all; color: var(--txt-2); }
+  details { background: var(--bg-1); border: 1px solid var(--brd); border-radius: 10px; padding: 10px 12px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 12px; color: var(--txt-2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title-group">
+      <div class="logo-ring" aria-hidden="true"></div>
+      <div>
+        <h1>Limit Share</h1>
+        <div class="subtitle" id="cycleSubtitle">Загрузка данных…</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="pill" id="agyPill"><span class="dot muted"></span><span>agy CLI</span></span>
+      <span class="pill" id="syncPill"><span class="dot muted"></span><span>Синхронизация</span></span>
+      <button id="refreshBtn" title="Принудительно опросить agy CLI и синхронизацию">↻ Обновить</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="statusBanner" class="banner ok">
+    <span id="statusText">Загрузка статистики…</span>
+    <span class="banner-meta" id="updatedMeta"></span>
+  </div>
+
+  <!-- Live Google Quota -->
+  <div class="card">
+    <div class="card-title">
+      <span>Точные лимиты Google (через agy CLI)</span>
+      <span class="hint" id="agyMeta">Проверка agy…</span>
+    </div>
+    <div class="grid-2">
+      <div class="agy-pool">
+        <div class="agy-pool-head"><span>Gemini Models</span><span class="hint">Neon · Carbon · Hydrogen</span></div>
+        <div class="agy-row">
+          <div class="agy-row-top"><span>Неделя <span class="agy-reset" id="gemWReset"></span></span><span class="agy-rem" id="gemWRem">—</span></div>
+          <div class="thin-track"><div class="thin-fill" id="gemWBar" style="width:100%"></div></div>
+        </div>
+        <div class="agy-row">
+          <div class="agy-row-top"><span>5 часов <span class="agy-reset" id="gem5Reset"></span></span><span class="agy-rem" id="gem5Rem">—</span></div>
+          <div class="thin-track"><div class="thin-fill" id="gem5Bar" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="agy-pool">
+        <div class="agy-pool-head"><span>Claude &amp; GPT Models</span><span class="hint">Сторонние модели</span></div>
+        <div class="agy-row">
+          <div class="agy-row-top"><span>Неделя <span class="agy-reset" id="tpWReset"></span></span><span class="agy-rem" id="tpWRem">—</span></div>
+          <div class="thin-track"><div class="thin-fill" id="tpWBar" style="width:100%"></div></div>
+        </div>
+        <div class="agy-row">
+          <div class="agy-row-top"><span>5 часов <span class="agy-reset" id="tp5Reset"></span></span><span class="agy-rem" id="tp5Rem">—</span></div>
+          <div class="thin-track"><div class="thin-fill" id="tp5Bar" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combined Family Bar -->
+  <div class="card">
+    <div class="card-title">
+      <span id="splitCardTitle">Семейное деление — Текущий месяц</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="seg-switch" title="Пул моделей Google">
+          <button class="seg-btn active" data-pool="gemini">Gemini</button>
+          <button class="seg-btn" data-pool="3p">Claude / GPT</button>
+        </div>
+        <div class="seg-switch">
+          <button class="seg-btn active" data-period="month">Месяц</button>
+          <button class="seg-btn" data-period="week">Неделя (agy)</button>
+        </div>
+        <div class="seg-switch">
+          <button class="seg-btn active" data-group="each">Каждый отдельно</button>
+          <button class="seg-btn" data-group="summary">Я / Остальные</button>
+        </div>
+        <span id="combinedHeadline" style="font-weight:700;color:var(--txt-1);">0% / 100%</span>
+      </div>
+    </div>
+    <div class="split-bar-wrap">
+      <div class="mid-label" id="midLabel" style="left: 50%;">Ваша граница 50%</div>
+      <div class="split-bar" id="splitBar"></div>
+    </div>
+    <div class="legend" id="splitLegend"></div>
+  </div>
+
+  <!-- Family Size Toolbar -->
+  <div class="family-toolbar">
+    <div class="count-pills">
+      <span class="hint" style="margin-right:4px;font-weight:600;">Участников в семье:</span>
+      <button class="count-pill" data-count="2">2 (50%)</button>
+      <button class="count-pill" data-count="3">3 (33%)</button>
+      <button class="count-pill" data-count="4">4 (25%)</button>
+      <button class="count-pill" data-count="5">5 (20%)</button>
+      <button class="count-pill" data-count="6">6 (17%)</button>
+    </div>
+    <div class="add-inline">
+      <input id="newMemberName" type="text" placeholder="Имя нового участника…" />
+      <button class="secondary" id="addMemberBtn">+ Добавить</button>
+    </div>
+  </div>
+
+  <!-- Member Cards -->
+  <div class="members-grid" id="membersGrid"></div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Обзор и модели</button>
+    <button class="tab" data-tab="sync">Синхронизация (GitHub Gist)</button>
+    <button class="tab" data-tab="settings">Настройки и калибровка</button>
+  </div>
+
+  <!-- TAB 1: Overview -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="card">
+      <div class="card-title"><span>Расход по дням (QU) — все участники</span><span class="hint">Наведите на столбец для разбивки по людям</span></div>
+      <div class="chart" id="dailyChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Ваши модели за месяц</span><span class="hint" id="tokensSummary">Токены…</span></div>
+      <div id="modelsList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GitHub Gist Sync Wizard & Join -->
+  <div class="tab-panel" id="tab-sync">
+    <div class="card highlight" id="gistConnectedCard" style="display:none;">
+      <div class="card-title">
+        <span>✅ GitHub Gist синхронизация подключена</span>
+        <span class="hint" id="gistStatusDetail"></span>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Код приглашения для других участников семьи (отправьте в личку в Telegram / WhatsApp)</label>
+        <textarea id="joinInviteOut" readonly></textarea>
+        <span class="hint">Другим участникам <b>не нужен аккаунт GitHub</b> — они просто вставляют этот код <code>JOIN:...</code> в свой плагин и сразу подключаются. Код содержит ваш Gist-токен (только с правом <code>gist</code>), не публикуйте его в открытом доступе.</span>
+        <div class="row-actions">
+          <button class="primary" id="copyJoinBtn">📋 Скопировать приглашение JOIN</button>
+          <button id="syncNowBtn">↻ Синхронизировать сейчас</button>
+          <button class="danger-outline" id="disconnectGistBtn">Отключить Gist</button>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:8px;">
+        <div class="field">
+          <label>Gist ID</label>
+          <input id="gistIdReadonly" type="text" readonly />
+        </div>
+        <div class="field">
+          <label for="gistIntervalSelect">Частота автосинхронизации (пишет только при изменении)</label>
+          <select id="gistIntervalSelect">
+            <option value="2">Каждые 2 минуты</option>
+            <option value="3">Каждые 3 минуты</option>
+            <option value="5">Каждые 5 минут (рекомендуется)</option>
+            <option value="10">Каждые 10 минут</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="secondary" id="saveGistIntervalBtn">Сохранить интервал</button>
+      </div>
+    </div>
+
+    <div class="grid-2" id="gistSetupCards">
+      <!-- For family organizer (PC #1) -->
+      <div class="card highlight">
+        <div class="card-title"><span>Создать семейную синхронизацию (1-й ПК)</span></div>
+        <div class="step-box" style="margin-bottom:10px;">
+          <div><span class="step-num">1</span><b>Создайте токен GitHub (только право <code>gist</code>)</b></div>
+          <p class="hint">Нажмите кнопку — откроется GitHub с уже отмеченной галочкой <code>gist</code> (доступа к вашим репозиториям нет). Нажмите внизу зелёную кнопку <b>Generate token</b> и скопируйте код <code>ghp_...</code>.</p>
+          <div class="row-actions" style="margin-top:2px;">
+            <button id="openGithubTokenBtn">🔗 Открыть страницу токена GitHub</button>
+          </div>
+        </div>
+        <div class="step-box">
+          <div><span class="step-num">2</span><b>Вставьте токен и создайте приватный Gist в 1 клик</b></div>
+          <div class="field">
+            <label for="wizardTokenInput">GitHub токен (ghp_...)</label>
+            <input id="wizardTokenInput" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+          </div>
+          <div class="field">
+            <label for="wizardMyName">Ваше имя в семье</label>
+            <input id="wizardMyName" type="text" placeholder="Например: Влад" />
+          </div>
+          <div class="row-actions" style="margin-top:4px;">
+            <button class="primary" id="createGistBtn">⚡ Создать семейный Gist автоматически</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- For joining members (PC #2..6) -->
+      <div class="card">
+        <div class="card-title"><span>Присоединиться к семье (2–6-й ПК)</span></div>
+        <div class="step-box">
+          <div><span class="step-num">✓</span><b>Аккаунт GitHub не нужен — просто вставьте код <code>JOIN:...</code></b></div>
+          <p class="hint">Попросите организатора семьи нажать «Скопировать приглашение JOIN» на его ПК и прислать вам строчку.</p>
+          <div class="field">
+            <label for="joinMyName">Ваше имя (как вас увидят остальные)</label>
+            <input id="joinMyName" type="text" placeholder="Например: Мария" />
+          </div>
+          <div class="field">
+            <label for="joinCodeInput">Код приглашения (JOIN:...)</label>
+            <textarea id="joinCodeInput" placeholder="Вставьте сюда код JOIN:..."></textarea>
+          </div>
+          <div class="row-actions" style="margin-top:4px;">
+            <button class="primary" id="joinFamilyBtn">Подключиться к семье</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced / Alternative sync options collapsed neatly -->
+    <details>
+      <summary>Другие способы синхронизации (ручной Gist ID, общая папка, разовый код FQ3)</summary>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
+        <div class="form-grid">
+          <div class="field">
+            <label for="manualGistId">Существующий Gist ID или ссылка</label>
+            <input id="manualGistId" type="text" placeholder="abc123def456..." />
+          </div>
+          <div class="field">
+            <label for="manualGistToken">GitHub токен (gist)</label>
+            <input id="manualGistToken" type="password" placeholder="ghp_..." />
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:0;">
+          <button class="secondary" id="saveManualGistBtn">Подключить существующий Gist</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--brd);" />
+
+        <div class="field">
+          <label for="syncFolderInput">Альтернатива: общая папка (Google Drive / OneDrive / локальная сеть \\ПК\Папка)</label>
+          <input id="syncFolderInput" type="text" placeholder="Например: G:\Мой диск\AntigravityLimitShare" />
+          <span class="hint" id="syncDetailMsg"></span>
+        </div>
+        <div class="row-actions" style="margin-top:0;">
+          <button class="secondary" id="saveSyncFolderBtn">Сохранить общую папку</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--brd);" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Ваш разовый код состояния FQ3 (без Gist и облака)</label>
+            <textarea id="myShareCode" readonly></textarea>
+            <div class="row-actions" style="margin-top:4px;"><button id="copyCodeBtn">Скопировать FQ3</button></div>
+          </div>
+          <div class="field">
+            <label for="partnerCodeInput">Вставить разовый код FQ3 от участника</label>
+            <textarea id="partnerCodeInput" placeholder="FQ3:..."></textarea>
+            <div class="row-actions" style="margin-top:4px;"><button class="secondary" id="importCodeBtn">Загрузить FQ3</button></div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- TAB 3: Settings & Calibration -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="card">
+      <div class="card-title"><span>Параметры семейного лимита</span></div>
+      <div class="form-grid">
+        <div class="field"><label for="setMemberName">Ваше имя</label><input id="setMemberName" type="text" /></div>
+        <div class="field"><label for="setPlannedCount">Участников в семье (1–10)</label><input id="setPlannedCount" type="number" min="1" max="10" step="1" /></div>
+        <div class="field">
+          <label for="setEqualSplit">Режим деления лимита</label>
+          <select id="setEqualSplit">
+            <option value="true">Поровну между всеми (100% / N)</option>
+            <option value="false">Своя кастомная доля (%)</option>
+          </select>
+        </div>
+        <div class="field"><label for="setMyShare">Ваша кастомная доля (%)</label><input id="setMyShare" type="number" min="5" max="100" step="1" /></div>
+        <div class="field"><label for="setWarnPct">Жёлтое предупреждение (% от вашей доли)</label><input id="setWarnPct" type="number" min="50" max="100" step="5" /></div>
+        <div class="field"><label for="setCycleDay">День обновления подписки (1–28)</label><input id="setCycleDay" type="number" min="1" max="28" step="1" /></div>
+        <div class="field">
+          <label for="setWeeklyBudget">Недельный бюджет 100% (QU) — авто по agy</label>
+          <input id="setWeeklyBudget" type="number" min="500" step="100" />
+          <span class="hint" id="monthBudgetHint">Месяц = Неделя × 4.33</span>
+        </div>
+        <div class="field"><label for="setProxyUrl">Прокси (авто из Windows, если пусто)</label><input id="setProxyUrl" type="text" placeholder="Авто из системного прокси Windows" /></div>
+        <div class="field full"><label for="setAgyPath">Путь к agy.exe (автоопределение, если пусто)</label><input id="setAgyPath" type="text" placeholder="Авто: %LOCALAPPDATA%\agy\bin\agy.exe" /></div>
+      </div>
+      <div class="row-actions"><button class="primary" id="saveSettingsBtn">Сохранить настройки</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Калибровка точности</span></div>
+      <div class="row-actions" style="margin-top:0;margin-bottom:12px;">
+        <button class="primary" id="calAgyAutoBtn">⚡ Откалибровать сейчас по живому agy</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="calRemPct">Или введите «Осталось %» из окна Google (неделя)</label><input id="calRemPct" type="number" min="0" max="99" step="1" placeholder="Например: 85" /></div>
+        <div class="field">
+          <label for="calScope">Чей расход учтён?</label>
+          <select id="calScope">
+            <option value="combined">Все синхронизированные участники</option>
+            <option value="mine">Только мой ПК</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="secondary" id="calibrateManualBtn">Применить ручную калибровку</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/*__MCP_APPS_SDK__*/
+
+const { App, applyDocumentTheme, applyHostStyleVariables } = __MCP_APPS_SDK__;
+const app = new App({ name: 'Limit Share', version: '1.0.0' }, {});
+
+let latestData = null;
+let inFlight = false;
+let formDirty = false;
+let periodView = 'month';
+let groupView = 'each';
+let poolView = 'gemini'; // 'gemini' | '3p'
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function showToast(msg) {
+  if (!msg) return;
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function fmtNum(n) {
+  const v = Number(n || 0);
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(2) + 'M';
+  if (v >= 1_000) return (v / 1_000).toFixed(1) + 'K';
+  return String(Math.round(v));
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  } catch { return '—'; }
+}
+
+function sourceLabel(src) {
+  if (src === 'local') return 'Этот ПК';
+  if (src === 'gist') return 'GitHub Gist';
+  if (src === 'folder') return 'Общая папка';
+  if (src === 'code') return 'Код FQ3';
+  return 'Добавлен вручную';
+}
+
+function renderAgyRow(bucket, remEl, resetEl, barEl) {
+  if (!bucket || !bucket.present) {
+    remEl.textContent = '—'; remEl.className = 'agy-rem'; resetEl.textContent = ''; barEl.style.width = '0%'; return;
+  }
+  const rem = Number(bucket.remainingPercent ?? 100);
+  const cls = rem <= 15 ? 'err' : (rem <= 35 ? 'warn' : '');
+  remEl.textContent = `Осталось ${rem.toFixed(1)}%`;
+  remEl.className = 'agy-rem ' + cls;
+  resetEl.textContent = bucket.resetIn ? `· сброс через ${bucket.resetIn}` : '';
+  barEl.style.width = `${Math.max(0, Math.min(100, rem))}%`;
+  barEl.className = 'thin-fill ' + cls;
+}
+
+function renderSplitAndCards(data) {
+  const s = data.summary;
+  const members = data.members || [];
+  const isWeek = periodView === 'week';
+  const isTp = poolView === '3p';
+  const myShare = Number(s.mySharePercent || 50);
+
+  const combined = Math.max(0, Number(isTp ? (isWeek ? s.tpCombinedWeeklyPercent : s.tpCombinedMonthPercent) : (isWeek ? s.combinedWeeklyPercent : s.combinedPercentOfTotal)) || 0);
+  const residual = Math.max(0, Number(isTp ? (isWeek ? s.tpResidualWeeklyPercent : s.tpResidualMonthPercent) : (isWeek ? s.residualWeeklyPercent : s.residualMonthPercent)) || 0);
+  const freePct = Math.max(0, 100 - combined);
+
+  const poolTag = isTp ? 'Claude & GPT' : 'Gemini';
+  $('splitCardTitle').textContent = (isWeek ? `Деление (${poolTag}) — Неделя` : `Деление (${poolTag}) — Месяц`)
+    + ` · ${s.effectiveMemberCount} участн.`;
+  $('combinedHeadline').textContent = `${combined.toFixed(1)}% / 100%`;
+  $('midLabel').style.left = `${myShare}%`;
+  $('midLabel').textContent = `Ваша граница ${myShare}%`;
+
+  const bar = $('splitBar');
+  const legend = $('splitLegend');
+  bar.innerHTML = ''; legend.innerHTML = '';
+
+  const scale = combined > 100 ? (100 / combined) : 1;
+  const me = members.find((m) => m.isMe) || members[0];
+  const others = members.filter((m) => !m.isMe);
+
+  const segs = [];
+  if (groupView === 'summary') {
+    const myPct = Math.max(0, Number(isTp ? (isWeek ? s.tpMyWeeklyPercent : s.tpMyMonthPercent) : (isWeek ? s.myWeeklyPercent : s.myPercentOfTotal)) || 0);
+    const othPct = Math.max(0, Number(isTp ? (isWeek ? s.tpOthersWeeklyPercent : s.tpOthersMonthPercent) : (isWeek ? s.othersWeeklyPercent : s.othersMonthPercent)) || 0);
+    segs.push({ label: me ? me.name : 'Вы', pct: myPct, color: '#38bdf8' });
+    segs.push({ label: `Остальные (${Math.max(1, s.effectiveMemberCount - 1)})`, pct: othPct, color: '#a78bfa' });
+  } else {
+    for (const m of members) {
+      const pct = Math.max(0, Number(isTp ? (isWeek ? m.tpWeeklyPercent : m.tpMonthPercentOfTotal) : (isWeek ? m.weeklyPercent : m.monthPercentOfTotal)) || 0);
+      segs.push({ label: m.name, pct, color: m.color });
+    }
+    if (residual > 0.05) segs.push({ label: 'Другие устройства (agy)', pct: residual, color: '#64748b' });
+  }
+
+  for (const seg of segs) {
+    const div = document.createElement('div');
+    div.className = 'bar-seg'; div.style.width = `${Math.min(100, seg.pct * scale)}%`; div.style.background = seg.color;
+    div.title = `${seg.label}: ${seg.pct.toFixed(2)}%`;
+    bar.appendChild(div);
+    const item = document.createElement('span');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="swatch" style="background:${seg.color}"></span><span>${esc(seg.label)}: ${seg.pct.toFixed(1)}%</span>`;
+    legend.appendChild(item);
+  }
+
+  const marker = document.createElement('div');
+  marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
+  bar.appendChild(marker);
+
+  const freeItem = document.createElement('span');
+  freeItem.className = 'legend-item';
+  freeItem.innerHTML = `<span class="swatch" style="background:var(--bg-3)"></span><span>Свободно: ${freePct.toFixed(1)}%</span>`;
+  legend.appendChild(freeItem);
+
+  const dedup = document.createElement('span');
+  dedup.className = 'dedup-tag';
+  dedup.textContent = s.attributionMode === 'exact_synced_agy'
+    ? `✓ Точно (agy + ${members.length} ПК, без дубл.)`
+    : (s.attributionMode === 'hybrid_agy_residual' ? '✓ Гибрид agy (без дублирования)' : 'Локальные логи');
+  legend.appendChild(dedup);
+
+  const grid = $('membersGrid');
+  grid.innerHTML = '';
+
+  if (me) {
+    const myMain = Number(isTp ? (isWeek ? me.tpWeeklyPercent : me.tpMonthPercentOfTotal) : (isWeek ? me.weeklyPercent : me.monthPercentOfTotal)) || 0;
+    const myOfShare = Number(isTp ? (isWeek ? me.tpWeeklyPercentOfShare : me.tpMonthPercentOfShare) : (isWeek ? me.weeklyPercentOfShare : me.monthPercentOfShare)) || 0;
+    const myAltMo = Number(isTp ? me.tpMonthPercentOfTotal : me.monthPercentOfTotal) || 0;
+    const myAltWk = Number(isTp ? me.tpWeeklyPercent : me.weeklyPercent) || 0;
+    const barColor = myOfShare >= 100 ? 'var(--err)' : (myOfShare >= Number(data.settings?.warnThresholdPercent ?? 80) ? 'var(--warn)' : me.color);
+    const card = document.createElement('div');
+    card.className = 'member-card'; card.style.borderTopColor = me.color;
+    card.innerHTML = `
+      <div class="member-head">
+        <span class="member-name"><span class="swatch" style="background:${me.color}"></span>${esc(me.name)} (вы)</span>
+        <span class="member-cap">Доля: ${me.sharePercent}%</span>
+      </div>
+      <div><span class="big-num">${myMain.toFixed(1)}%</span><span class="big-sub">(${myOfShare.toFixed(1)}% от вашей доли)</span></div>
+      <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, myOfShare)}%;background:${barColor}"></div></div>
+      <div class="stat-row"><span>${isWeek ? 'За месяц:' : 'За текущую неделю:'}</span><strong>${isWeek ? myAltMo.toFixed(1) + '% месяца' : myAltWk.toFixed(1) + '% недели'}</strong></div>
+      <div class="stat-row"><span>Осталось до границы месяца:</span><strong>${Math.max(0, me.sharePercent - myAltMo).toFixed(1)}%</strong></div>
+      <div class="stat-row"><span>Прогноз к концу месяца (Gemini):</span><strong>~${Number(s.projectedMyPctOfTotal || 0).toFixed(1)}% от общего</strong></div>
+      <div class="stat-row"><span>Локальные логи (мес / 5ч):</span><strong>${me.monthUnits} / ${me.window5hUnits} QU (${me.monthCalls} выз.)</strong></div>
+    `;
+    grid.appendChild(card);
+  }
+
+  if (groupView === 'summary') {
+    const othersShare = Math.max(1, Math.round((100 - myShare) * 10) / 10);
+    const othMain = Number(isTp ? (isWeek ? s.tpOthersWeeklyPercent : s.tpOthersMonthPercent) : (isWeek ? s.othersWeeklyPercent : s.othersMonthPercent)) || 0;
+    const othMo = Number(isTp ? s.tpOthersMonthPercent : s.othersMonthPercent) || 0;
+    const othWk = Number(isTp ? s.tpOthersWeeklyPercent : s.othersWeeklyPercent) || 0;
+    const othOfShare = (othMain / othersShare) * 100;
+    const syncedNames = others.map((o) => o.name).join(', ') || 'пока не подключены';
+    const card = document.createElement('div');
+    card.className = 'member-card'; card.style.borderTopColor = '#a78bfa';
+    card.innerHTML = `
+      <div class="member-head">
+        <span class="member-name"><span class="swatch" style="background:#a78bfa"></span>Остальные участники (${Math.max(1, s.effectiveMemberCount - 1)})</span>
+        <span class="member-cap">Доля: ${othersShare}%</span>
+      </div>
+      <div><span class="big-num">${othMain.toFixed(1)}%</span><span class="big-sub">(${othOfShare.toFixed(1)}% от их доли)</span></div>
+      <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, othOfShare)}%;background:#a78bfa"></div></div>
+      <div class="stat-row"><span>${isWeek ? 'За месяц:' : 'За текущую неделю:'}</span><strong>${isWeek ? othMo.toFixed(1) + '% месяца' : othWk.toFixed(1) + '% недели'}</strong></div>
+      <div class="stat-row"><span>Подключённые участники:</span><strong>${esc(syncedNames)}</strong></div>
+      <div class="stat-row"><span>Несинхр. устройства (agy):</span><strong>${residual.toFixed(1)}%</strong></div>
+    `;
+    grid.appendChild(card);
+  } else {
+    for (const m of others) {
+      const mainPct = Number(isTp ? (isWeek ? m.tpWeeklyPercent : m.tpMonthPercentOfTotal) : (isWeek ? m.weeklyPercent : m.monthPercentOfTotal)) || 0;
+      const ofShare = Number(isTp ? (isWeek ? m.tpWeeklyPercentOfShare : m.tpMonthPercentOfShare) : (isWeek ? m.weeklyPercentOfShare : m.monthPercentOfShare)) || 0;
+      const altMo = Number(isTp ? m.tpMonthPercentOfTotal : m.monthPercentOfTotal) || 0;
+      const altWk = Number(isTp ? m.tpWeeklyPercent : m.weeklyPercent) || 0;
+      const barColor = ofShare >= 100 ? 'var(--err)' : m.color;
+      const removeTitle = m.source === 'gist' ? 'Удалить участника из семейного Gist (у всех)' : 'Удалить участника';
+      const card = document.createElement('div');
+      card.className = 'member-card'; card.style.borderTopColor = m.color;
+      card.innerHTML = `
+        <div class="member-head">
+          <span class="member-name"><span class="swatch" style="background:${m.color}"></span>${esc(m.name)}</span>
+          <span class="member-cap">Доля: ${m.sharePercent}% ${m.canRemove ? `<button class="icon-btn" data-remove="${esc(m.id)}" data-src="${esc(m.source)}" data-file="${esc(m.fileName || '')}" title="${removeTitle}">✕</button>` : ''}</span>
+        </div>
+        <div><span class="big-num">${mainPct.toFixed(1)}%</span><span class="big-sub">(${ofShare.toFixed(1)}% от его доли)</span></div>
+        <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, ofShare)}%;background:${barColor}"></div></div>
+        <div class="stat-row"><span>${isWeek ? 'За месяц:' : 'За текущую неделю:'}</span><strong>${isWeek ? altMo.toFixed(1) + '% месяца' : altWk.toFixed(1) + '% недели'}</strong></div>
+        <div class="stat-row"><span>Потрачено / вызовов:</span><strong>${m.monthUnits} QU · ${m.monthCalls} выз.</strong></div>
+        <div class="stat-row"><span>Источник:</span><strong>${sourceLabel(m.source)}</strong></div>
+        <div class="stat-row"><span>Последнее обновление:</span><strong>${fmtTime(m.lastSyncUtc)}</strong></div>
+      `;
+      grid.appendChild(card);
+    }
+
+    if (residual > 0.05) {
+      const card = document.createElement('div');
+      card.className = 'member-card'; card.style.borderTopColor = '#64748b';
+      card.innerHTML = `
+        <div class="member-head">
+          <span class="member-name"><span class="swatch" style="background:#64748b"></span>Другие устройства (без синхр.)</span>
+          <span class="member-cap">Остаток agy</span>
+        </div>
+        <div><span class="big-num">${residual.toFixed(1)}%</span><span class="big-sub">обнаружено по Google</span></div>
+        <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, residual)}%;background:#64748b"></div></div>
+        <div class="stat-row"><span>Почему это здесь:</span><strong>Расход сверх ваших логов</strong></div>
+        <div class="stat-row"><span>Чтобы видеть поимённо:</span><strong>Подключите GitHub Gist</strong></div>
+      `;
+      grid.appendChild(card);
+    } else if (others.length === 0) {
+      const slots = Math.max(1, s.effectiveMemberCount - 1);
+      const card = document.createElement('div');
+      card.className = 'member-card'; card.style.borderTopColor = '#a78bfa';
+      card.innerHTML = `
+        <div class="member-head">
+          <span class="member-name"><span class="swatch" style="background:#a78bfa"></span>Остальные участники (${slots})</span>
+          <span class="member-cap">Ожидание синхр.</span>
+        </div>
+        <div><span class="big-num">0.0%</span><span class="big-sub">пока не подключены</span></div>
+        <div class="mini-track"><div class="mini-fill" style="width:0%;background:#a78bfa"></div></div>
+        <p class="hint" style="margin-top:6px;">
+          Откройте вкладку <b>«Синхронизация (GitHub Gist)»</b> — настройка занимает 2 клика без доп. программ, а остальные подключаются одним кодом <b>JOIN:...</b>.
+        </p>
+      `;
+      grid.appendChild(card);
+    }
+
+    grid.querySelectorAll('[data-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        callServer('app_manage_member', {
+          action: 'remove',
+          memberId: btn.dataset.remove,
+          source: btn.dataset.src,
+          fileName: btn.dataset.file
+        });
+      });
+    });
+  }
+}
+
+function render(data) {
+  if (!data || !data.summary) return;
+  latestData = data;
+  const s = data.summary;
+  const sync = data.sync || {};
+  const agy = data.agy || {};
+  const set = data.settings || {};
+  const tok = data.meTokens || {};
+
+  if (data.notice) showToast(data.notice);
+
+  $('cycleSubtitle').textContent = `Период: ${s.cycleLabel} · ост. ${s.daysRemaining} дн. · ${s.effectiveMemberCount} участн. · база ${s.weeklyBudgetUnits} QU/нед`;
+  $('updatedMeta').textContent = `Обновлено: ${data.generatedAtLocal || ''}`;
+
+  const agyPill = $('agyPill');
+  if (agy.available) {
+    agyPill.innerHTML = `<span class="dot ok"></span><span>agy точно</span>`;
+    $('agyMeta').textContent = `Синхронизировано с Google в ${agy.fetchedAtLocal || ''}`;
+  } else {
+    agyPill.innerHTML = `<span class="dot warn"></span><span>Без agy</span>`;
+    $('agyMeta').textContent = agy.error || 'agy CLI не найден';
+  }
+  renderAgyRow(agy.geminiWeekly, $('gemWRem'), $('gemWReset'), $('gemWBar'));
+  renderAgyRow(agy.gemini5h, $('gem5Rem'), $('gem5Reset'), $('gem5Bar'));
+  renderAgyRow(agy.thirdPartyWeekly, $('tpWRem'), $('tpWReset'), $('tpWBar'));
+  renderAgyRow(agy.thirdParty5h, $('tp5Rem'), $('tp5Reset'), $('tp5Bar'));
+
+  const syncPill = $('syncPill');
+  let dotCls = 'muted', syncLbl = 'Автономно';
+  if (sync.status === 'connected') { dotCls = 'ok'; syncLbl = (sync.mode === 'gist' ? 'Gist: ' : '') + `${(data.members || []).length} ПК`; }
+  else if (sync.status === 'waiting') { dotCls = 'warn'; syncLbl = sync.mode === 'gist' ? 'Gist готов' : 'Ждём др. ПК'; }
+  else if (sync.status === 'imported') { dotCls = 'ok'; syncLbl = 'По кодам'; }
+  else if (sync.status === 'error') { dotCls = 'err'; syncLbl = 'Ошибка синхр.'; }
+  syncPill.innerHTML = `<span class="dot ${dotCls}"></span><span>${syncLbl}</span>`;
+  $('syncDetailMsg').textContent = sync.message || '';
+
+  // Gist connected vs setup wizard toggle
+  const gistReady = Boolean(sync.gistConfigured);
+  $('gistConnectedCard').style.display = gistReady ? 'block' : 'none';
+  $('gistSetupCards').style.display = gistReady ? 'none' : 'grid';
+  if (gistReady) {
+    $('gistStatusDetail').textContent = sync.message || '';
+    $('joinInviteOut').value = sync.joinCode || '';
+    $('gistIdReadonly').value = sync.gistId || '';
+    if (!formDirty) $('gistIntervalSelect').value = String(sync.gistIntervalMinutes || 5);
+  }
+
+  const banner = $('statusBanner');
+  banner.className = 'banner ' + (s.statusLevel || 'ok');
+  const icon = s.statusLevel === 'danger' ? '⛔ ' : (s.statusLevel === 'warning' ? '⚠️ ' : '✅ ');
+  $('statusText').textContent = icon + (s.statusText || '');
+
+  document.querySelectorAll('.count-pill').forEach((p) => {
+    p.classList.toggle('active', Number(p.dataset.count) === Number(s.effectiveMemberCount) && s.equalSplit);
+  });
+
+  renderSplitAndCards(data);
+
+  const totalTok = (tok.inputTokens || 0) + (tok.cacheReadTokens || 0) + (tok.outputTokens || 0);
+  $('tokensSummary').textContent = `Всего ${fmtNum(totalTok)} ток. (вх ${fmtNum(tok.inputTokens)} · кэш ${fmtNum(tok.cacheReadTokens)} · вых ${fmtNum(tok.outputTokens)})`;
+
+  const series = data.dailySeries || [];
+  const maxDay = Math.max(1, ...series.map((d) => Number(d.totalUnits || 0)));
+  const chart = $('dailyChart');
+  chart.innerHTML = '';
+  for (const d of series) {
+    const segs = d.segments || [];
+    const totalH = Math.round(((d.totalUnits || 0) / maxDay) * 94);
+    const tipParts = segs.filter((x) => x.units > 0).map((x) => `${x.name}: ${x.units} QU`);
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.title = `${d.date} — ${tipParts.length ? tipParts.join(', ') : '0 QU'}`;
+    const stack = document.createElement('div');
+    stack.className = 'bar-stack'; stack.style.height = `${Math.max(4, totalH)}px`;
+    for (const seg of segs) {
+      if (!seg.units) continue;
+      const piece = document.createElement('div');
+      piece.style.height = `${Math.max(2, Math.round((seg.units / maxDay) * 94))}px`;
+      piece.style.width = '100%'; piece.style.background = seg.color;
+      stack.appendChild(piece);
+    }
+    const lbl = document.createElement('span'); lbl.className = 'bar-lbl'; lbl.textContent = d.label;
+    col.appendChild(stack); col.appendChild(lbl);
+    chart.appendChild(col);
+  }
+
+  const models = data.models || [];
+  const mList = $('modelsList');
+  mList.innerHTML = '';
+  if (models.length === 0) {
+    mList.innerHTML = '<div class="hint">За этот месяц запросов к моделям ещё не зафиксировано.</div>';
+  } else {
+    for (const m of models) {
+      const row = document.createElement('div');
+      row.className = 'model-row';
+      row.innerHTML = `
+        <div class="model-top">
+          <span><span class="model-name">${esc(m.model)}</span><span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span></span>
+          <span><b>${m.units} QU</b> (${m.shareOfMyMonth}%) · ${m.calls} выз. · ×${m.weight}</span>
+        </div>
+        <div class="model-bar"><div class="model-bar-fill" style="width:${Math.min(100, m.shareOfMyMonth)}%"></div></div>
+      `;
+      mList.appendChild(row);
+    }
+  }
+
+  $('myShareCode').value = sync.shareCode || '';
+
+  if (!formDirty) {
+    $('syncFolderInput').value = set.syncFolderPath || '';
+    $('setMemberName').value = set.memberName || '';
+    $('wizardMyName').value = set.memberName || '';
+    $('joinMyName').value = set.memberName || '';
+    $('manualGistId').value = set.gistId || '';
+    $('manualGistToken').value = set.gistToken || '';
+    $('setPlannedCount').value = set.plannedMemberCount ?? 2;
+    $('setEqualSplit').value = String(set.equalSplit !== false);
+    $('setMyShare').value = set.mySharePercent ?? 50;
+    $('setWarnPct').value = set.warnThresholdPercent ?? 80;
+    $('setWeeklyBudget').value = set.weeklyBudgetUnits ?? 9500;
+    $('monthBudgetHint').textContent = `Месяц (×4.33) ≈ ${Math.round((set.weeklyBudgetUnits ?? 9500) * 4.33)} QU`;
+    $('setCycleDay').value = set.billingCycleDay ?? 1;
+    $('setAgyPath').value = set.agyPath || '';
+    $('setProxyUrl').value = set.proxyUrl || '';
+  }
+}
+
+async function callServer(name, args = {}) {
+  if (inFlight) return;
+  inFlight = true;
+  $('refreshBtn').disabled = true;
+  try {
+    const res = await app.callServerTool({ name, arguments: args });
+    if (res && res.structuredContent) {
+      formDirty = false;
+      render(res.structuredContent);
+    }
+  } catch (err) {
+    showToast('Ошибка: ' + (err?.message || String(err)));
+  } finally {
+    inFlight = false;
+    $('refreshBtn').disabled = false;
+  }
+}
+
+document.querySelectorAll('[data-pool]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-pool]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active'); poolView = btn.dataset.pool;
+    if (latestData) renderSplitAndCards(latestData);
+  });
+});
+document.querySelectorAll('[data-period]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-period]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active'); periodView = btn.dataset.period;
+    if (latestData) renderSplitAndCards(latestData);
+  });
+});
+document.querySelectorAll('[data-group]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-group]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active'); groupView = btn.dataset.group;
+    if (latestData) renderSplitAndCards(latestData);
+  });
+});
+document.querySelectorAll('.count-pill').forEach((btn) => {
+  btn.addEventListener('click', () => callServer('app_save_settings', { plannedMemberCount: Number(btn.dataset.count), equalSplit: true }));
+});
+$('addMemberBtn').addEventListener('click', () => {
+  callServer('app_manage_member', { action: 'add', memberName: $('newMemberName').value.trim() });
+  $('newMemberName').value = '';
+});
+document.querySelectorAll('.tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active'); $('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+['syncFolderInput','setMemberName','setPlannedCount','setEqualSplit','setMyShare','setWarnPct','setWeeklyBudget','setCycleDay','setAgyPath','setProxyUrl','gistIntervalSelect','manualGistId','manualGistToken'].forEach((id) => {
+  const el = $(id);
+  if (el) { el.addEventListener('input', () => { formDirty = true; }); el.addEventListener('change', () => { formDirty = true; }); }
+});
+
+$('refreshBtn').addEventListener('click', () => callServer('app_get_stats', { forceAgy: true, forceSync: true }));
+$('syncNowBtn').addEventListener('click', () => callServer('app_get_stats', { forceAgy: true, forceSync: true }));
+
+$('openGithubTokenBtn').addEventListener('click', async () => {
+  const url = 'https://github.com/settings/tokens/new?scopes=gist&description=Antigravity+Limit+Share';
+  try { await app.openLink({ url }); } catch { window.open(url, '_blank'); }
+});
+
+$('createGistBtn').addEventListener('click', () => {
+  const token = $('wizardTokenInput').value.trim();
+  if (!token) { showToast('Сначала вставьте GitHub-токен (ghp_...)'); return; }
+  callServer('app_gist_create', { token, memberName: $('wizardMyName').value.trim(), syncIntervalMinutes: 5 });
+  $('wizardTokenInput').value = '';
+});
+
+$('joinFamilyBtn').addEventListener('click', () => {
+  const code = $('joinCodeInput').value.trim();
+  if (!code) { showToast('Вставьте код приглашения JOIN:...'); return; }
+  callServer('app_join_family', { inviteCode: code, memberName: $('joinMyName').value.trim() });
+  $('joinCodeInput').value = '';
+});
+
+$('copyJoinBtn').addEventListener('click', async () => {
+  const txt = $('joinInviteOut').value;
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); showToast('Приглашение JOIN скопировано! Отправьте участнику семьи в личку.'); }
+  catch { $('joinInviteOut').select(); document.execCommand('copy'); showToast('Приглашение JOIN скопировано!'); }
+});
+
+$('saveGistIntervalBtn').addEventListener('click', () => {
+  callServer('app_save_settings', { gistSyncIntervalMinutes: Number($('gistIntervalSelect').value || 5) });
+});
+
+$('disconnectGistBtn').addEventListener('click', () => {
+  callServer('app_save_settings', { gistId: '', gistToken: '' });
+});
+
+$('saveManualGistBtn').addEventListener('click', () => {
+  callServer('app_save_settings', { gistId: $('manualGistId').value.trim(), gistToken: $('manualGistToken').value.trim() });
+});
+
+$('saveSyncFolderBtn').addEventListener('click', () => callServer('app_save_settings', { syncFolderPath: $('syncFolderInput').value.trim() }));
+
+$('saveSettingsBtn').addEventListener('click', () => {
+  callServer('app_save_settings', {
+    memberName: $('setMemberName').value.trim(),
+    plannedMemberCount: Number($('setPlannedCount').value || 2),
+    equalSplit: $('setEqualSplit').value === 'true',
+    mySharePercent: Number($('setMyShare').value || 50),
+    warnThresholdPercent: Number($('setWarnPct').value || 80),
+    weeklyBudgetUnits: Number($('setWeeklyBudget').value || 9500),
+    billingCycleDay: Number($('setCycleDay').value || 1),
+    syncFolderPath: $('syncFolderInput').value.trim(),
+    agyPath: $('setAgyPath').value.trim(),
+    proxyUrl: $('setProxyUrl').value.trim()
+  });
+});
+
+$('calAgyAutoBtn').addEventListener('click', () => callServer('app_calibrate_budget', { mode: 'agy_auto', scope: $('calScope').value }));
+$('calibrateManualBtn').addEventListener('click', () => {
+  const rem = Number($('calRemPct').value);
+  if (isNaN(rem) || rem < 0 || rem >= 100) { showToast('Введите «Осталось %» от 0 до 99'); return; }
+  callServer('app_calibrate_budget', { mode: 'manual', remainingPercent: rem, scope: $('calScope').value });
+});
+
+$('copyCodeBtn').addEventListener('click', async () => {
+  const txt = $('myShareCode').value;
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); showToast('Код FQ3 скопирован'); }
+  catch { $('myShareCode').select(); document.execCommand('copy'); showToast('Код FQ3 скопирован'); }
+});
+
+$('importCodeBtn').addEventListener('click', () => {
+  const code = $('partnerCodeInput').value.trim();
+  if (!code) { showToast('Вставьте код FQ3:...'); return; }
+  callServer('app_import_partner_code', { code });
+  $('partnerCodeInput').value = '';
+});
+
+app.ontoolinput = () => {};
+app.ontoolresult = (result) => { if (result && result.structuredContent) render(result.structuredContent); };
+app.onhostcontextchanged = (ctx) => {
+  if (ctx?.theme) applyDocumentTheme(ctx.theme);
+  if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+};
+
+await app.connect();
+const ctx = app.getHostContext();
+if (ctx?.theme) applyDocumentTheme(ctx.theme);
+if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+
+setTimeout(() => { if (!latestData) callServer('app_get_stats', { forceAgy: false, forceSync: false }); }, 400);
+setInterval(() => { if (!document.hidden && !formDirty) callServer('app_get_stats', { forceAgy: false, forceSync: false }); }, 30000);
+</script>
+</body>
+</html>

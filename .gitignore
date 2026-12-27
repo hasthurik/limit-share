@@ -1,0 +1,9 @@
+# Local runtime & temporary files (user tokens/settings are stored outside plugin dir in plugin_data)
+*.tmp
+*.log
+settings.json
+gist_cache.json
+weekly_ledger.json
+imported_members.json
+.DS_Store
+Thumbs.db
