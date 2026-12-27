@@ -75,7 +75,9 @@
 
   .card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 14px; }
   .card.highlight { border-color: rgba(56, 189, 248, 0.42); }
-  .card-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-2); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-2); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-desc { font-size: 11.5px; color: var(--txt-3); margin-bottom: 10px; line-height: 1.4; }
+  .bar-caption { font-size: 11px; color: var(--txt-3); margin-top: 8px; margin-bottom: 3px; display: flex; justify-content: space-between; }
 
   /* Mini-strip compact widget */
   .mini-strip {
@@ -232,9 +234,10 @@
   <!-- Live Google Quota -->
   <div class="card full-only">
     <div class="card-title">
-      <span data-i18n="googleLiveTitle">Точные лимиты Google (через agy CLI)</span>
+      <span data-i18n="googleLiveTitle">Общие лимиты подписки (данные Google / agy CLI)</span>
       <span class="hint" id="agyMeta">…</span>
     </div>
+    <div class="card-desc" data-i18n="googleLiveDesc">Сколько квоты осталось у всей подписки целиком — отдельно для Gemini и Claude/GPT.</div>
     <div class="grid-2">
       <div class="agy-pool">
         <div class="agy-pool-head"><span>Gemini Models</span><span class="hint">Neon · Carbon · Hydrogen</span></div>
@@ -264,7 +267,7 @@
   <!-- Combined Family Bar -->
   <div class="card full-only">
     <div class="card-title">
-      <span id="splitCardTitle">Деление — Месяц</span>
+      <span id="splitCardTitle">Общая шкала деления лимита (100%)</span>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <div class="seg-switch">
           <button class="seg-btn active" data-pool="gemini">Gemini</button>
@@ -281,6 +284,7 @@
         <span id="combinedHeadline" style="font-weight:700;color:var(--txt-1);">0% / 100%</span>
       </div>
     </div>
+    <div class="card-desc" data-i18n="splitBarDesc">Доля каждого участника от общего лимита (100%). Белая вертикальная черта — ваша личная граница.</div>
     <div class="split-bar-wrap">
       <div class="mid-label" id="midLabel" style="left: 50%;">50%</div>
       <div class="split-bar" id="splitBar"></div>
@@ -319,7 +323,7 @@
   <div class="tab-panel active full-only" id="tab-overview">
     <div class="card">
       <div class="card-title">
-        <span data-i18n="allModelsChartTitle">Диаграмма расхода от вашего лимита (все модели)</span>
+        <span data-i18n="allModelsChartTitle">Расход по моделям от вашего лимита (все модели)</span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="seg-switch" title="Окно лимита для диаграммы">
             <button class="seg-btn" data-donut="5h" data-i18n="fiveHLbl">5 часов</button>
@@ -329,15 +333,17 @@
           <span class="hint" id="tokensSummary">…</span>
         </div>
       </div>
+      <div class="card-desc" data-i18n="donutDesc">Полное кольцо = 100% вашей выделенной доли за выбранный период. Цветные сектора — вклад каждой модели, тёмная часть — свободный остаток.</div>
       <div class="donut-layout" id="modelsDonutWrap"></div>
       <div id="modelsList"></div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span data-i18n="dailyChartTitle">Расход по дням (QU) — все участники</span>
+        <span data-i18n="dailyChartTitle">Активность по дням (QU) — все участники</span>
         <span class="hint" data-i18n="dailyChartHint">Наведите на столбец для разбивки по людям</span>
       </div>
+      <div class="card-desc" data-i18n="dailyChartDesc">Ежедневный взвешенный расход за последние 14 дней цикла (QU учитывают вес модели и объём токенов).</div>
       <div class="chart" id="dailyChart"></div>
     </div>
   </div>
@@ -567,7 +573,15 @@ const MODEL_COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#8
 
 const I18N = {
   ru: {
-    googleLiveTitle: 'Точные лимиты Google (через agy CLI)',
+    googleLiveTitle: 'Общие лимиты подписки (данные Google / agy CLI)',
+    googleLiveDesc: 'Сколько квоты осталось у всей подписки целиком — отдельно для Gemini и Claude/GPT.',
+    splitBarDesc: 'Доля каждого участника от общего лимита (100%). Белая вертикальная черта — ваша личная граница.',
+    donutDesc: 'Полное кольцо = 100% вашей выделенной доли за выбранный период. Цветные сектора — вклад каждой модели, тёмная часть — свободный остаток.',
+    dailyChartDesc: 'Ежедневный взвешенный расход за последние 14 дней цикла (QU учитывают вес модели и объём токенов).',
+    ofTotalLimitShort: 'от общего лимита',
+    personalShareBar: (sh) => `Заполнение вашей доли (${sh}%)`,
+    memberShareBar: (sh) => `Заполнение доли участника (${sh}%)`,
+    othersShareBar: (sh) => `Заполнение доли остальных (${sh}%)`,
     weekLbl: 'Неделя', fiveHLbl: '5 часов', thirdPartyHint: 'Сторонние модели',
     monthBtn: 'Месяц', weekBtn: 'Неделя (agy)', eachBtn: 'Каждый отдельно', summaryBtn: 'Я / Остальные',
     membersLabel: 'Участников:', newMemberPh: 'Имя нового участника…', addBtn: '+ Добавить',
@@ -624,7 +638,15 @@ const I18N = {
     copiedJoin: 'Приглашение JOIN скопировано! Отправьте участнику семьи в личку.'
   },
   en: {
-    googleLiveTitle: 'Exact Google Quotas (via agy CLI)',
+    googleLiveTitle: 'Total Subscription Quotas (Live Google / agy CLI)',
+    googleLiveDesc: 'Remaining quota across the entire subscription — tracked separately for Gemini and Claude/GPT.',
+    splitBarDesc: 'Each member’s usage out of the shared 100% limit. The white vertical marker shows your personal cap.',
+    donutDesc: 'Full ring = 100% of your allocated share for the selected window. Colored slices show each model’s usage; the dark arc is free capacity.',
+    dailyChartDesc: 'Daily weighted usage over the last 14 days of the cycle (QU reflects model weight and token volume).',
+    ofTotalLimitShort: 'of total limit',
+    personalShareBar: (sh) => `Your share filled (${sh}% cap)`,
+    memberShareBar: (sh) => `Member share filled (${sh}% cap)`,
+    othersShareBar: (sh) => `Others’ share filled (${sh}% cap)`,
     weekLbl: 'Weekly', fiveHLbl: '5-Hour', thirdPartyHint: 'Third-party models',
     monthBtn: 'Month', weekBtn: 'Week (agy)', eachBtn: 'Individual', summaryBtn: 'Me / Others',
     membersLabel: 'Members:', newMemberPh: 'New member name…', addBtn: '+ Add',
@@ -936,8 +958,9 @@ function renderSplitAndCards(data) {
         <span class="member-name"><span class="swatch" style="background:${me.color}"></span>${esc(me.name)} (${t.youTag})</span>
         <span class="member-cap">${t.shareLbl}: ${me.sharePercent}%</span>
       </div>
-      <div><span class="big-num">${myMain.toFixed(1)}%</span><span class="big-sub">(${myOfShare.toFixed(1)}% ${t.ofShare})</span></div>
-      <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, myOfShare)}%;background:${barColor}"></div></div>
+      <div><span class="big-num">${myMain.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
+      <div class="bar-caption"><span>${t.personalShareBar(me.sharePercent)}</span><span><b>${myOfShare.toFixed(1)}%</b></span></div>
+      <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, myOfShare)}%;background:${barColor}"></div></div>
       <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? myAltMo.toFixed(1) + '% ' + t.ofMonth : myAltWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
       <div class="stat-row"><span>${t.leftToCap}</span><strong>${Math.max(0, me.sharePercent - myAltMo).toFixed(1)}%</strong></div>
       <div class="stat-row"><span>${t.forecast}</span><strong>~${Number(s.projectedMyPctOfTotal || 0).toFixed(1)}%</strong></div>
@@ -960,8 +983,9 @@ function renderSplitAndCards(data) {
         <span class="member-name"><span class="swatch" style="background:#a78bfa"></span>${t.othersTitle} (${Math.max(1, s.effectiveMemberCount - 1)})</span>
         <span class="member-cap">${t.shareLbl}: ${othersShare}%</span>
       </div>
-      <div><span class="big-num">${othMain.toFixed(1)}%</span><span class="big-sub">(${othOfShare.toFixed(1)}% ${t.ofShare})</span></div>
-      <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, othOfShare)}%;background:#a78bfa"></div></div>
+      <div><span class="big-num">${othMain.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
+      <div class="bar-caption"><span>${t.othersShareBar(othersShare)}</span><span><b>${othOfShare.toFixed(1)}%</b></span></div>
+      <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, othOfShare)}%;background:#a78bfa"></div></div>
       <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? othMo.toFixed(1) + '% ' + t.ofMonth : othWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
       <div class="stat-row"><span>${t.connectedLbl}</span><strong>${esc(syncedNames)}</strong></div>
       <div class="stat-row"><span>${t.unsyncedLbl}</span><strong>${residual.toFixed(1)}%</strong></div>
@@ -981,8 +1005,9 @@ function renderSplitAndCards(data) {
           <span class="member-name"><span class="swatch" style="background:${m.color}"></span>${esc(m.name)}</span>
           <span class="member-cap">${t.shareLbl}: ${m.sharePercent}% ${m.canRemove ? `<button class="icon-btn" data-remove="${esc(m.id)}" data-src="${esc(m.source)}" data-file="${esc(m.fileName || '')}">${SVG_ICONS.close}</button>` : ''}</span>
         </div>
-        <div><span class="big-num">${mainPct.toFixed(1)}%</span><span class="big-sub">(${ofShare.toFixed(1)}% ${t.ofShare})</span></div>
-        <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, ofShare)}%;background:${barColor}"></div></div>
+        <div><span class="big-num">${mainPct.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
+        <div class="bar-caption"><span>${t.memberShareBar(m.sharePercent)}</span><span><b>${ofShare.toFixed(1)}%</b></span></div>
+        <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, ofShare)}%;background:${barColor}"></div></div>
         <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? altMo.toFixed(1) + '% ' + t.ofMonth : altWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
         <div class="stat-row"><span>${t.spentCalls}</span><strong>${m.monthUnits} QU · ${m.monthCalls} ${t.callsShort}</strong></div>
         <div class="stat-row"><span>${t.source}</span><strong>${sourceLabel(m.source)}</strong></div>
