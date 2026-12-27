@@ -7,6 +7,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
@@ -21,9 +22,37 @@ namespace LimitShareServer
         private static StreamWriter _stdout;
         private const string AppUri = "ui://limit-share/app.html";
 
+        private static readonly object AgyLock = new object();
         private static AgySnapshot _cachedAgy;
         private static DateTime _cachedAgyAtUtc = DateTime.MinValue;
-        private const int AgyCacheTtlSeconds = 20;
+        private static int _agyRefreshing = 0;
+        private const int AgyCacheTtlSeconds = 60;
+
+        private class TranscriptStep
+        {
+            public DateTime TsUtc;
+            public string Model;
+            public string Pool;
+            public double Weight;
+            public double Units;
+            public long InTok;
+            public long CacheTok;
+            public long OutTok;
+        }
+        private class CachedTranscriptFile
+        {
+            public long Length;
+            public long LastWriteTicks;
+            public List<TranscriptStep> Steps;
+        }
+        private static readonly Dictionary<string, CachedTranscriptFile> TranscriptCache = new Dictionary<string, CachedTranscriptFile>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly Regex RxStepIndex = new Regex("\"step_index\"\\s*:\\s*(\\d+)", RegexOptions.Compiled);
+        private static readonly Regex RxCreatedAt = new Regex("\"created_at\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
+        private static readonly Regex RxModel = new Regex("\"model\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
+        private static readonly Regex RxInTok = new Regex("\"input_tokens\"\\s*:\\s*(\\d+)", RegexOptions.Compiled);
+        private static readonly Regex RxCacheTok = new Regex("\"cache_read_tokens\"\\s*:\\s*(\\d+)", RegexOptions.Compiled);
+        private static readonly Regex RxOutTok = new Regex("\"output_tokens\"\\s*:\\s*(\\d+)", RegexOptions.Compiled);
 
         // In-memory Gist sync state (persisted to gist_cache.json for fast restarts & zero wasted API calls)
         private static DateTime _lastGistPollUtc = DateTime.MinValue;
@@ -76,6 +105,7 @@ namespace LimitShareServer
 
             try { Directory.CreateDirectory(_dataDir); } catch { }
             LoadGistCacheFromDisk();
+            LoadAgyCacheFromDisk();
 
             if (selfTest)
             {
@@ -435,6 +465,7 @@ namespace LimitShareServer
                 {
                     var settings = LoadSettings();
                     bool gistChanged = false;
+                    bool agyConfigChanged = false;
                     if (args.ContainsKey("memberName") && args["memberName"] != null)
                         settings["memberName"] = Convert.ToString(args["memberName"]).Trim();
                     if (args.ContainsKey("plannedMemberCount") && args["plannedMemberCount"] != null)
@@ -463,7 +494,7 @@ namespace LimitShareServer
                     if (args.ContainsKey("gistToken") && args["gistToken"] != null)
                     {
                         string tok = Convert.ToString(args["gistToken"]).Trim();
-                        if (tok != "••••••••") // Ignore masked placeholder if unchanged
+                        if (tok != "••••••••")
                         {
                             if (!string.Equals(tok, Convert.ToString(settings["gistToken"]), StringComparison.Ordinal)) gistChanged = true;
                             settings["gistToken"] = tok;
@@ -472,9 +503,17 @@ namespace LimitShareServer
                     if (args.ContainsKey("gistSyncIntervalMinutes") && args["gistSyncIntervalMinutes"] != null)
                         settings["gistSyncIntervalMinutes"] = (int)Clamp(Math.Round(ToDouble(args["gistSyncIntervalMinutes"], 5)), 1, 60);
                     if (args.ContainsKey("agyPath") && args["agyPath"] != null)
-                        settings["agyPath"] = Convert.ToString(args["agyPath"]).Trim().Trim('"');
+                    {
+                        string newAgy = Convert.ToString(args["agyPath"]).Trim().Trim('"');
+                        if (!string.Equals(newAgy, Convert.ToString(settings["agyPath"]), StringComparison.Ordinal)) agyConfigChanged = true;
+                        settings["agyPath"] = newAgy;
+                    }
                     if (args.ContainsKey("proxyUrl") && args["proxyUrl"] != null)
-                        settings["proxyUrl"] = Convert.ToString(args["proxyUrl"]).Trim();
+                    {
+                        string newProxy = Convert.ToString(args["proxyUrl"]).Trim();
+                        if (!string.Equals(newProxy, Convert.ToString(settings["proxyUrl"]), StringComparison.Ordinal)) agyConfigChanged = true;
+                        settings["proxyUrl"] = newProxy;
+                    }
                     if (args.ContainsKey("language") && args["language"] != null)
                     {
                         string lng = Convert.ToString(args["language"]).Trim().ToLowerInvariant();
@@ -495,8 +534,11 @@ namespace LimitShareServer
                     }
 
                     SaveSettings(settings);
-                    var payload = BuildDashboardPayload(true, gistChanged);
-                    payload["notice"] = gistChanged ? "Настройки GitHub Gist сохранены и проверены" : "Настройки сохранены";
+                    // Only block on agy CLI subprocess if agyPath or proxyUrl actually changed!
+                    var payload = BuildDashboardPayload(agyConfigChanged, gistChanged);
+                    bool quietUpdate = (args.Count == 1 && (args.ContainsKey("language") || args.ContainsKey("compactMode")));
+                    if (!quietUpdate)
+                        payload["notice"] = gistChanged ? "Настройки GitHub Gist сохранены и проверены" : "Настройки сохранены";
                     return WrapToolResult("Настройки семейного лимита сохранены.", payload);
                 }
 
@@ -1294,19 +1336,129 @@ namespace LimitShareServer
             return null;
         }
 
+        private static void LoadAgyCacheFromDisk()
+        {
+            string path = Path.Combine(_dataDir, "agy_cache.json");
+            if (!File.Exists(path)) return;
+            try
+            {
+                var d = Json.DeserializeObject(File.ReadAllText(path, Encoding.UTF8)) as Dictionary<string, object>;
+                if (d == null) return;
+                var snap = new AgySnapshot
+                {
+                    Available = d.ContainsKey("available") && Convert.ToBoolean(d["available"]),
+                    BinaryPath = d.ContainsKey("binaryPath") ? Convert.ToString(d["binaryPath"]) : "",
+                    Error = d.ContainsKey("error") ? Convert.ToString(d["error"]) : ""
+                };
+                DateTime dt;
+                if (d.ContainsKey("fetchedAtUtc") && DateTime.TryParse(Convert.ToString(d["fetchedAtUtc"]), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out dt))
+                {
+                    snap.FetchedAtUtc = dt;
+                    _cachedAgyAtUtc = dt;
+                }
+                LoadBucketFromCache(snap.GeminiWeekly, d.ContainsKey("geminiWeekly") ? d["geminiWeekly"] as Dictionary<string, object> : null);
+                LoadBucketFromCache(snap.Gemini5h, d.ContainsKey("gemini5h") ? d["gemini5h"] as Dictionary<string, object> : null);
+                LoadBucketFromCache(snap.ThirdPartyWeekly, d.ContainsKey("thirdPartyWeekly") ? d["thirdPartyWeekly"] as Dictionary<string, object> : null);
+                LoadBucketFromCache(snap.ThirdParty5h, d.ContainsKey("thirdParty5h") ? d["thirdParty5h"] as Dictionary<string, object> : null);
+                if (snap.Available) _cachedAgy = snap;
+            }
+            catch { }
+        }
+
+        private static void LoadBucketFromCache(AgyBucket b, Dictionary<string, object> src)
+        {
+            if (src == null) return;
+            b.Present = src.ContainsKey("present") && Convert.ToBoolean(src["present"]);
+            b.RemainingFraction = src.ContainsKey("remainingFraction") ? ToDouble(src["remainingFraction"], 1.0) : 1.0;
+            b.Name = src.ContainsKey("name") ? Convert.ToString(src["name"]) : "";
+            DateTime dt;
+            if (src.ContainsKey("resetTimeUtc") && DateTime.TryParse(Convert.ToString(src["resetTimeUtc"]), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out dt))
+                b.ResetTimeUtc = dt;
+        }
+
+        private static void SaveAgyCacheToDisk(AgySnapshot snap)
+        {
+            if (snap == null || !snap.Available) return;
+            var ser = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            var d = new Dictionary<string, object>
+            {
+                { "available", snap.Available },
+                { "binaryPath", snap.BinaryPath ?? "" },
+                { "error", snap.Error ?? "" },
+                { "fetchedAtUtc", snap.FetchedAtUtc.ToString("o") },
+                { "geminiWeekly", BucketToCacheDict(snap.GeminiWeekly) },
+                { "gemini5h", BucketToCacheDict(snap.Gemini5h) },
+                { "thirdPartyWeekly", BucketToCacheDict(snap.ThirdPartyWeekly) },
+                { "thirdParty5h", BucketToCacheDict(snap.ThirdParty5h) }
+            };
+            try
+            {
+                Directory.CreateDirectory(_dataDir);
+                string path = Path.Combine(_dataDir, "agy_cache.json");
+                string tmp = path + ".tmp";
+                File.WriteAllText(tmp, ser.Serialize(d), new UTF8Encoding(false));
+                if (File.Exists(path)) File.Delete(path);
+                File.Move(tmp, path);
+            }
+            catch { }
+        }
+
+        private static Dictionary<string, object> BucketToCacheDict(AgyBucket b)
+        {
+            return new Dictionary<string, object>
+            {
+                { "present", b.Present },
+                { "name", b.Name ?? "" },
+                { "remainingFraction", b.RemainingFraction },
+                { "resetTimeUtc", b.ResetTimeUtc.HasValue && b.ResetTimeUtc.Value.Year > 2000 ? b.ResetTimeUtc.Value.ToString("o") : "" }
+            };
+        }
+
         private static AgySnapshot FetchAgyUsage(Dictionary<string, object> settings, bool forceRefresh)
         {
             DateTime nowUtc = DateTime.UtcNow;
-            if (!forceRefresh && _cachedAgy != null && (nowUtc - _cachedAgyAtUtc).TotalSeconds < AgyCacheTtlSeconds)
-                return _cachedAgy;
+            AgySnapshot current;
+            DateTime fetchedAt;
+            lock (AgyLock)
+            {
+                current = _cachedAgy;
+                fetchedAt = _cachedAgyAtUtc;
+            }
 
+            if (!forceRefresh && current != null && (nowUtc - fetchedAt).TotalSeconds < AgyCacheTtlSeconds)
+                return current;
+
+            // Stale-while-revalidate: return cached snapshot immediately (<1ms) and refresh in background!
+            if (!forceRefresh && current != null && current.Available)
+            {
+                if (Interlocked.CompareExchange(ref _agyRefreshing, 1, 0) == 0)
+                {
+                    string agyPathCopy = Convert.ToString(settings.ContainsKey("agyPath") ? settings["agyPath"] : "");
+                    string proxyCopy = Convert.ToString(settings.ContainsKey("proxyUrl") ? settings["proxyUrl"] : "");
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        try { RunAgySubprocess(agyPathCopy, proxyCopy); }
+                        finally { Interlocked.Exchange(ref _agyRefreshing, 0); }
+                    });
+                }
+                return current;
+            }
+
+            return RunAgySubprocess(
+                Convert.ToString(settings.ContainsKey("agyPath") ? settings["agyPath"] : ""),
+                Convert.ToString(settings.ContainsKey("proxyUrl") ? settings["proxyUrl"] : "")
+            );
+        }
+
+        private static AgySnapshot RunAgySubprocess(string customAgyPath, string customProxyUrl)
+        {
+            DateTime nowUtc = DateTime.UtcNow;
             var snap = new AgySnapshot { FetchedAtUtc = nowUtc };
-            string agyExe = FindAgyExecutable(Convert.ToString(settings.ContainsKey("agyPath") ? settings["agyPath"] : ""));
+            string agyExe = FindAgyExecutable(customAgyPath);
             if (string.IsNullOrEmpty(agyExe))
             {
                 snap.Error = "agy CLI не найден (работаем в автономном режиме по логам)";
-                _cachedAgy = snap;
-                _cachedAgyAtUtc = nowUtc;
+                lock (AgyLock) { _cachedAgy = snap; _cachedAgyAtUtc = nowUtc; }
                 return snap;
             }
             snap.BinaryPath = agyExe;
@@ -1321,7 +1473,7 @@ namespace LimitShareServer
                     StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
                 };
 
-                string proxy = DetectWindowsSystemProxy(Convert.ToString(settings.ContainsKey("proxyUrl") ? settings["proxyUrl"] : ""));
+                string proxy = DetectWindowsSystemProxy(customProxyUrl);
                 if (!string.IsNullOrEmpty(proxy))
                 {
                     psi.EnvironmentVariables["HTTP_PROXY"] = proxy;
@@ -1336,18 +1488,20 @@ namespace LimitShareServer
                     {
                         try { proc.Kill(); } catch { }
                         snap.Error = "Таймаут опроса agy usage --json";
-                        return _cachedAgy ?? snap;
+                        lock (AgyLock) { return _cachedAgy ?? snap; }
                     }
                     if (proc.ExitCode != 0 || string.IsNullOrWhiteSpace(outText))
                     {
                         string msg = string.IsNullOrWhiteSpace(errText) ? outText : errText;
                         snap.Error = "agy: " + (msg ?? "exit " + proc.ExitCode).Trim();
-                        _cachedAgy = snap; _cachedAgyAtUtc = nowUtc; return snap;
+                        lock (AgyLock) { _cachedAgy = snap; _cachedAgyAtUtc = nowUtc; }
+                        return snap;
                     }
 
                     int firstBrace = outText.IndexOf('{');
                     if (firstBrace > 0) outText = outText.Substring(firstBrace);
-                    var root = Json.DeserializeObject(outText) as Dictionary<string, object>;
+                    var localSer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+                    var root = localSer.DeserializeObject(outText) as Dictionary<string, object>;
                     if (root == null) { snap.Error = "Неверный JSON от agy"; return snap; }
 
                     var cmd = root.ContainsKey("command") ? root["command"] as Dictionary<string, object> : null;
@@ -1400,8 +1554,8 @@ namespace LimitShareServer
             }
             catch (Exception ex) { snap.Error = "Ошибка запуска agy: " + ex.Message; }
 
-            _cachedAgy = snap;
-            _cachedAgyAtUtc = nowUtc;
+            lock (AgyLock) { _cachedAgy = snap; _cachedAgyAtUtc = nowUtc; }
+            SaveAgyCacheToDisk(snap);
             return snap;
         }
 
@@ -2247,6 +2401,70 @@ namespace LimitShareServer
             public Dictionary<string, ModelStat> Models5h = new Dictionary<string, ModelStat>();
         }
 
+        private static List<TranscriptStep> ReadTranscriptStepsCached(string convId, string logFile)
+        {
+            var fi = new FileInfo(logFile);
+            long len = fi.Length;
+            long mtime = fi.LastWriteTimeUtc.Ticks;
+
+            CachedTranscriptFile cached;
+            if (TranscriptCache.TryGetValue(logFile, out cached) && cached.Length == len && cached.LastWriteTicks == mtime)
+            {
+                return cached.Steps;
+            }
+
+            var steps = new List<TranscriptStep>();
+            var seenSteps = new HashSet<string>(StringComparer.Ordinal);
+            try
+            {
+                using (var fs = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (var sr = new StreamReader(fs, Encoding.UTF8))
+                {
+                    string line; int lineNo = 0;
+                    while ((line = sr.ReadLine()) != null)
+                    {
+                        lineNo++;
+                        if (line.IndexOf("\"PLANNER_RESPONSE\"", StringComparison.Ordinal) < 0) continue;
+
+                        var mIn = RxInTok.Match(line);
+                        var mCache = RxCacheTok.Match(line);
+                        var mOut = RxOutTok.Match(line);
+                        long inTok = mIn.Success ? ToLong(mIn.Groups[1].Value) : 0;
+                        long cacheTok = mCache.Success ? ToLong(mCache.Groups[1].Value) : 0;
+                        long outTok = mOut.Success ? ToLong(mOut.Groups[1].Value) : 0;
+                        if (inTok == 0 && cacheTok == 0 && outTok == 0) continue;
+
+                        var mStep = RxStepIndex.Match(line);
+                        string stepKey = convId + ":" + (mStep.Success ? mStep.Groups[1].Value : lineNo.ToString(CultureInfo.InvariantCulture));
+                        if (!seenSteps.Add(stepKey)) continue;
+
+                        var mTs = RxCreatedAt.Match(line);
+                        if (!mTs.Success) continue;
+                        DateTime tsUtc;
+                        if (!DateTime.TryParse(mTs.Groups[1].Value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out tsUtc))
+                            continue;
+
+                        var mMod = RxModel.Match(line);
+                        string model = mMod.Success ? mMod.Groups[1].Value : "unknown";
+                        string pool = IsThirdPartyModel(model) ? "3p" : "gemini";
+                        double weight = GetModelWeight(model);
+                        double effectiveTokens = inTok + (cacheTok * 0.15) + (outTok * 5.0);
+                        double units = (effectiveTokens / 10000.0) * weight;
+
+                        steps.Add(new TranscriptStep
+                        {
+                            TsUtc = tsUtc, Model = model, Pool = pool, Weight = weight, Units = units,
+                            InTok = inTok, CacheTok = cacheTok, OutTok = outTok
+                        });
+                    }
+                }
+            }
+            catch { }
+
+            TranscriptCache[logFile] = new CachedTranscriptFile { Length = len, LastWriteTicks = mtime, Steps = steps };
+            return steps;
+        }
+
         private static UsageAccumulator ScanLocalTranscripts(DateTime cycleStartUtc, DateTime cycleEndUtc, DateTime weekStartUtc, DateTime weekEndUtc, DateTime win5hStartUtc, DateTime win5hEndUtc, DateTime nowUtc)
         {
             var acc = new UsageAccumulator();
@@ -2254,7 +2472,6 @@ namespace LimitShareServer
 
             string[] convDirs;
             try { convDirs = Directory.GetDirectories(_brainDir); } catch { return acc; }
-            var seenSteps = new HashSet<string>(StringComparer.Ordinal);
 
             foreach (string convDir in convDirs)
             {
@@ -2263,78 +2480,44 @@ namespace LimitShareServer
                 if (!File.Exists(logFile)) continue;
 
                 acc.ConversationsScanned++;
-                try
+                var steps = ReadTranscriptStepsCached(convId, logFile);
+                for (int i = 0; i < steps.Count; i++)
                 {
-                    using (var fs = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                    using (var sr = new StreamReader(fs, Encoding.UTF8))
+                    var st = steps[i];
+                    if (st.TsUtc >= cycleStartUtc && st.TsUtc < cycleEndUtc)
                     {
-                        string line; int lineNo = 0;
-                        while ((line = sr.ReadLine()) != null)
-                        {
-                            lineNo++;
-                            if (line.IndexOf("\"PLANNER_RESPONSE\"", StringComparison.Ordinal) < 0) continue;
-                            Dictionary<string, object> row;
-                            try { row = Json.DeserializeObject(line) as Dictionary<string, object>; } catch { continue; }
-                            if (row == null) continue;
+                        acc.MonthUnits += st.Units;
+                        if (st.Pool == "3p") acc.ThirdPartyMonthUnits += st.Units; else acc.GeminiMonthUnits += st.Units;
+                        acc.MonthCalls++;
+                        acc.MonthInputTokens += st.InTok; acc.MonthCacheReadTokens += st.CacheTok; acc.MonthOutputTokens += st.OutTok;
 
-                            string stepKey = convId + ":" + (row.ContainsKey("step_index") ? Convert.ToString(row["step_index"]) : lineNo.ToString(CultureInfo.InvariantCulture));
-                            if (!seenSteps.Add(stepKey)) continue;
+                        string dayKey = st.TsUtc.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        if (!acc.DailyUnits.ContainsKey(dayKey)) acc.DailyUnits[dayKey] = 0;
+                        acc.DailyUnits[dayKey] += st.Units;
 
-                            if (!row.ContainsKey("created_at")) continue;
-                            DateTime tsUtc;
-                            if (!DateTime.TryParse(Convert.ToString(row["created_at"]), CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out tsUtc))
-                                continue;
-
-                            long inTok = row.ContainsKey("input_tokens") ? ToLong(row["input_tokens"]) : 0;
-                            long cacheTok = row.ContainsKey("cache_read_tokens") ? ToLong(row["cache_read_tokens"]) : 0;
-                            long outTok = row.ContainsKey("output_tokens") ? ToLong(row["output_tokens"]) : 0;
-                            if (inTok == 0 && cacheTok == 0 && outTok == 0) continue;
-
-                            string model = row.ContainsKey("model") ? Convert.ToString(row["model"]) : "unknown";
-                            if (string.IsNullOrEmpty(model)) model = "unknown";
-
-                            string pool = IsThirdPartyModel(model) ? "3p" : "gemini";
-                            double weight = GetModelWeight(model);
-                            double effectiveTokens = inTok + (cacheTok * 0.15) + (outTok * 5.0);
-                            double units = (effectiveTokens / 10000.0) * weight;
-
-                            if (tsUtc >= cycleStartUtc && tsUtc < cycleEndUtc)
-                            {
-                                acc.MonthUnits += units;
-                                if (pool == "3p") acc.ThirdPartyMonthUnits += units; else acc.GeminiMonthUnits += units;
-                                acc.MonthCalls++;
-                                acc.MonthInputTokens += inTok; acc.MonthCacheReadTokens += cacheTok; acc.MonthOutputTokens += outTok;
-
-                                string dayKey = tsUtc.ToLocalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-                                if (!acc.DailyUnits.ContainsKey(dayKey)) acc.DailyUnits[dayKey] = 0;
-                                acc.DailyUnits[dayKey] += units;
-
-                                ModelStat ms;
-                                if (!acc.Models.TryGetValue(model, out ms)) { ms = new ModelStat { Pool = pool, Weight = weight }; acc.Models[model] = ms; }
-                                ms.Calls++; ms.Units += units;
-                            }
-                            if (tsUtc >= weekStartUtc && tsUtc <= weekEndUtc)
-                            {
-                                acc.WeekUnits += units;
-                                if (pool == "3p") acc.ThirdPartyWeekUnits += units; else acc.GeminiWeekUnits += units;
-                                acc.WeekCalls++;
-                                ModelStat msw;
-                                if (!acc.ModelsWeek.TryGetValue(model, out msw)) { msw = new ModelStat { Pool = pool, Weight = weight }; acc.ModelsWeek[model] = msw; }
-                                msw.Calls++; msw.Units += units;
-                            }
-                            if (tsUtc >= win5hStartUtc && tsUtc <= win5hEndUtc)
-                            {
-                                acc.Window5hUnits += units;
-                                if (pool == "3p") acc.ThirdParty5hUnits += units; else acc.Gemini5hUnits += units;
-                                acc.Window5hCalls++;
-                                ModelStat ms5;
-                                if (!acc.Models5h.TryGetValue(model, out ms5)) { ms5 = new ModelStat { Pool = pool, Weight = weight }; acc.Models5h[model] = ms5; }
-                                ms5.Calls++; ms5.Units += units;
-                            }
-                        }
+                        ModelStat ms;
+                        if (!acc.Models.TryGetValue(st.Model, out ms)) { ms = new ModelStat { Pool = st.Pool, Weight = st.Weight }; acc.Models[st.Model] = ms; }
+                        ms.Calls++; ms.Units += st.Units;
+                    }
+                    if (st.TsUtc >= weekStartUtc && st.TsUtc <= weekEndUtc)
+                    {
+                        acc.WeekUnits += st.Units;
+                        if (st.Pool == "3p") acc.ThirdPartyWeekUnits += st.Units; else acc.GeminiWeekUnits += st.Units;
+                        acc.WeekCalls++;
+                        ModelStat msw;
+                        if (!acc.ModelsWeek.TryGetValue(st.Model, out msw)) { msw = new ModelStat { Pool = st.Pool, Weight = st.Weight }; acc.ModelsWeek[st.Model] = msw; }
+                        msw.Calls++; msw.Units += st.Units;
+                    }
+                    if (st.TsUtc >= win5hStartUtc && st.TsUtc <= win5hEndUtc)
+                    {
+                        acc.Window5hUnits += st.Units;
+                        if (st.Pool == "3p") acc.ThirdParty5hUnits += st.Units; else acc.Gemini5hUnits += st.Units;
+                        acc.Window5hCalls++;
+                        ModelStat ms5;
+                        if (!acc.Models5h.TryGetValue(st.Model, out ms5)) { ms5 = new ModelStat { Pool = st.Pool, Weight = st.Weight }; acc.Models5h[st.Model] = ms5; }
+                        ms5.Calls++; ms5.Units += st.Units;
                     }
                 }
-                catch { }
             }
 
             var roundedDaily = new Dictionary<string, double>();

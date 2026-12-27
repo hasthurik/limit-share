@@ -1161,21 +1161,25 @@ function render(data) {
   }
 }
 
-async function callServer(name, args = {}) {
-  if (inFlight) return;
-  inFlight = true;
-  $('refreshBtn').disabled = true;
+let bgPollInFlight = false;
+let callSeq = 0;
+
+async function callServer(name, args = {}, isBgPoll = false) {
+  if (isBgPoll && bgPollInFlight) return;
+  const seq = ++callSeq;
+  if (isBgPoll) bgPollInFlight = true;
+  else $('refreshBtn').disabled = true;
   try {
     const res = await app.callServerTool({ name, arguments: args });
-    if (res && res.structuredContent) {
+    if (res && res.structuredContent && seq === callSeq) {
       formDirty = false;
       render(res.structuredContent);
     }
   } catch (err) {
-    showToast('Error: ' + (err?.message || String(err)));
+    if (!isBgPoll) showToast('Error: ' + (err?.message || String(err)));
   } finally {
-    inFlight = false;
-    $('refreshBtn').disabled = false;
+    if (isBgPoll) bgPollInFlight = false;
+    else $('refreshBtn').disabled = false;
   }
 }
 
@@ -1229,7 +1233,12 @@ document.querySelectorAll('[data-group]').forEach((btn) => {
   });
 });
 document.querySelectorAll('.count-pill').forEach((btn) => {
-  btn.addEventListener('click', () => callServer('app_save_settings', { plannedMemberCount: Number(btn.dataset.count), equalSplit: true }));
+  btn.addEventListener('click', () => {
+    const n = Number(btn.dataset.count);
+    // Instant optimistic highlight so click feedback is 0ms!
+    document.querySelectorAll('.count-pill').forEach((p) => p.classList.toggle('active', Number(p.dataset.count) === n));
+    callServer('app_save_settings', { plannedMemberCount: n, equalSplit: true });
+  });
 });
 $('addMemberBtn').addEventListener('click', () => {
   callServer('app_manage_member', { action: 'add', memberName: $('newMemberName').value.trim() });
@@ -1324,8 +1333,8 @@ const ctx = app.getHostContext();
 if (ctx?.theme) applyDocumentTheme(ctx.theme);
 if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
 
-setTimeout(() => { if (!latestData) callServer('app_get_stats', { forceAgy: false, forceSync: false }); }, 400);
-setInterval(() => { if (!document.hidden && !formDirty) callServer('app_get_stats', { forceAgy: false, forceSync: false }); }, 30000);
+setTimeout(() => { if (!latestData) callServer('app_get_stats', { forceAgy: false, forceSync: false }, true); }, 300);
+setInterval(() => { if (!document.hidden && !formDirty) callServer('app_get_stats', { forceAgy: false, forceSync: false }, true); }, 30000);
 </script>
 </body>
 </html>
