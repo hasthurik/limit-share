@@ -1530,6 +1530,8 @@ namespace LimitShareServer
             public double GeminiWeekUnits;
             public double ThirdPartyWeekUnits;
             public double Window5hUnits;
+            public double Gemini5hUnits;
+            public double ThirdParty5hUnits;
             public int MonthCalls;
             public string LastSyncUtc = "";
             public bool IsFresh;
@@ -1616,6 +1618,8 @@ namespace LimitShareServer
                 { "geminiWeekUnits", Math.Round(localUsage.GeminiWeekUnits, 2) },
                 { "thirdPartyWeekUnits", Math.Round(localUsage.ThirdPartyWeekUnits, 2) },
                 { "window5hUnits", Math.Round(localUsage.Window5hUnits, 2) },
+                { "gemini5hUnits", Math.Round(localUsage.Gemini5hUnits, 2) },
+                { "thirdParty5hUnits", Math.Round(localUsage.ThirdParty5hUnits, 2) },
                 { "monthCalls", localUsage.MonthCalls },
                 { "daily", localUsage.DailyUnits }
             };
@@ -1655,7 +1659,8 @@ namespace LimitShareServer
                 MonthUnits = localUsage.MonthUnits, GeminiMonthUnits = localUsage.GeminiMonthUnits,
                 ThirdPartyMonthUnits = localUsage.ThirdPartyMonthUnits, WeekUnits = localUsage.WeekUnits,
                 GeminiWeekUnits = localUsage.GeminiWeekUnits, ThirdPartyWeekUnits = localUsage.ThirdPartyWeekUnits,
-                Window5hUnits = localUsage.Window5hUnits, MonthCalls = localUsage.MonthCalls,
+                Window5hUnits = localUsage.Window5hUnits, Gemini5hUnits = localUsage.Gemini5hUnits,
+                ThirdParty5hUnits = localUsage.ThirdParty5hUnits, MonthCalls = localUsage.MonthCalls,
                 LastSyncUtc = nowUtc.ToString("o"), IsFresh = true,
                 Daily = new Dictionary<string, double>(localUsage.DailyUnits)
             };
@@ -2000,18 +2005,66 @@ namespace LimitShareServer
                 dailySeries.Add(new Dictionary<string, object> { { "date", key }, { "label", d.ToString("dd.MM", CultureInfo.InvariantCulture) }, { "totalUnits", Math.Round(dayTotal, 1) }, { "segments", segs } });
             }
 
-            var modelBreakdown = new List<Dictionary<string, object>>();
-            foreach (var kv in localUsage.Models)
+            // Compute exact 5-hour share attribution (Gemini + Claude/GPT) using live agy 5h remaining
+            double gem5hBudget = Math.Max(300.0, Math.Round(weeklyBudget * 0.30));
+            double tp5hBudget = Math.Max(150.0, Math.Round(tpWeeklyBudget * 0.30));
+            double totalKnownGem5h = 0, totalKnownTp5h = 0;
+            foreach (var m in memberOrder) { totalKnownGem5h += m.Gemini5hUnits; totalKnownTp5h += m.ThirdParty5hUnits; }
+
+            double myGem5hPctOfTotal;
+            double googleGem5hUsed = agy.Available && agy.Gemini5h.Present ? agy.Gemini5h.UsedPercent : -1;
+            if (googleGem5hUsed >= 0)
             {
-                modelBreakdown.Add(new Dictionary<string, object>
+                bool fullSynced5h = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownGem5h > 0.1);
+                if (fullSynced5h)
                 {
-                    { "model", kv.Key }, { "pool", kv.Value.Pool }, { "calls", kv.Value.Calls },
-                    { "units", Math.Round(kv.Value.Units, 1) },
-                    { "shareOfMyMonth", localUsage.MonthUnits > 0.01 ? Math.Round((kv.Value.Units / localUsage.MonthUnits) * 100.0, 1) : 0 },
-                    { "weight", kv.Value.Weight }
-                });
+                    myGem5hPctOfTotal = googleGem5hUsed * (meRec.Gemini5hUnits / totalKnownGem5h);
+                }
+                else if (plannedCount == 1 || (syncStatus != "connected" && meRec.Gemini5hUnits > 0.1 && memberOrder.Count == 1))
+                {
+                    // Solo user or only PC with activity: exact Google 5h % capped if calibrated estimate is smaller
+                    myGem5hPctOfTotal = plannedCount == 1 ? googleGem5hUsed : Math.Min(googleGem5hUsed, (meRec.Gemini5hUnits / gem5hBudget) * 100.0);
+                    if (plannedCount > 1 && meRec.Gemini5hUnits > 0.1 && myGem5hPctOfTotal < googleGem5hUsed * 0.5 && residualWeeklyPct < 0.2)
+                        myGem5hPctOfTotal = googleGem5hUsed;
+                }
+                else
+                {
+                    myGem5hPctOfTotal = Math.Min(googleGem5hUsed, (meRec.Gemini5hUnits / gem5hBudget) * 100.0);
+                }
             }
-            modelBreakdown.Sort((a, b) => ToDouble(b["units"], 0).CompareTo(ToDouble(a["units"], 0)));
+            else
+            {
+                myGem5hPctOfTotal = (meRec.Gemini5hUnits / gem5hBudget) * 100.0;
+            }
+
+            double myTp5hPctOfTotal;
+            double googleTp5hUsed = agy.Available && agy.ThirdParty5h.Present ? agy.ThirdParty5h.UsedPercent : -1;
+            if (googleTp5hUsed >= 0)
+            {
+                bool fullSyncedTp5h = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownTp5h > 0.1);
+                if (fullSyncedTp5h)
+                    myTp5hPctOfTotal = googleTp5hUsed * (meRec.ThirdParty5hUnits / totalKnownTp5h);
+                else if (plannedCount == 1)
+                    myTp5hPctOfTotal = googleTp5hUsed;
+                else
+                    myTp5hPctOfTotal = Math.Min(googleTp5hUsed, (meRec.ThirdParty5hUnits / tp5hBudget) * 100.0);
+            }
+            else
+            {
+                myTp5hPctOfTotal = (meRec.ThirdParty5hUnits / tp5hBudget) * 100.0;
+            }
+
+            double myGem5hPctOfShare = meRec.SharePercent > 0 ? (myGem5hPctOfTotal / meRec.SharePercent) * 100.0 : 0;
+            double myTp5hPctOfShare = meRec.SharePercent > 0 ? (myTp5hPctOfTotal / meRec.SharePercent) * 100.0 : 0;
+
+            var modelsByWindow = new Dictionary<string, object>
+            {
+                { "5h", BuildWindowModelsPayload(localUsage.Models5h, localUsage.Gemini5hUnits, localUsage.ThirdParty5hUnits, myGem5hPctOfShare, myTp5hPctOfShare, myGem5hPctOfTotal, myTp5hPctOfTotal) },
+                { "week", BuildWindowModelsPayload(localUsage.ModelsWeek, localUsage.GeminiWeekUnits, localUsage.ThirdPartyWeekUnits, meRec.WeeklyPercentOfShare, meRec.TpWeeklyPercentOfShare, meRec.WeeklyPercent, meRec.TpWeeklyPercent) },
+                { "month", BuildWindowModelsPayload(localUsage.Models, localUsage.GeminiMonthUnits, localUsage.ThirdPartyMonthUnits, meRec.MonthPercentOfShare, meRec.TpMonthPercentOfShare, meRec.MonthPercentOfTotal, meRec.TpMonthPercentOfTotal) }
+            };
+
+            var modelBreakdown = ((Dictionary<string, object>)modelsByWindow["month"])["items"];
 
             // Sanitize settings returned to UI (mask gistToken)
             var safeSettings = new Dictionary<string, object>(settings);
@@ -2088,6 +2141,7 @@ namespace LimitShareServer
                 },
                 { "dailySeries", dailySeries },
                 { "models", modelBreakdown },
+                { "modelsByWindow", modelsByWindow },
                 { "settings", safeSettings }
             };
         }
@@ -2118,6 +2172,8 @@ namespace LimitShareServer
                 rec.GeminiWeekUnits = raw.ContainsKey("geminiWeekUnits") ? ToDouble(raw["geminiWeekUnits"], rec.WeekUnits) : rec.WeekUnits;
                 rec.ThirdPartyWeekUnits = ToDouble(raw.ContainsKey("thirdPartyWeekUnits") ? raw["thirdPartyWeekUnits"] : null, 0);
                 rec.Window5hUnits = ToDouble(raw.ContainsKey("window5hUnits") ? raw["window5hUnits"] : null, 0);
+                rec.Gemini5hUnits = raw.ContainsKey("gemini5hUnits") ? ToDouble(raw["gemini5hUnits"], rec.Window5hUnits) : rec.Window5hUnits;
+                rec.ThirdParty5hUnits = ToDouble(raw.ContainsKey("thirdParty5hUnits") ? raw["thirdParty5hUnits"] : null, 0);
             }
 
             DateTime updDt;
@@ -2128,17 +2184,67 @@ namespace LimitShareServer
             return rec;
         }
 
+        private static Dictionary<string, object> BuildWindowModelsPayload(
+            Dictionary<string, ModelStat> modelMap,
+            double gemTotalQu, double tpTotalQu,
+            double gemPctOfShare, double tpPctOfShare,
+            double gemPctOfTotal, double tpPctOfTotal)
+        {
+            double allQu = gemTotalQu + tpTotalQu;
+            var items = new List<Dictionary<string, object>>();
+            double sumPctOfShare = 0;
+            double sumPctOfTotal = 0;
+            int totalCalls = 0;
+
+            foreach (var kv in modelMap)
+            {
+                bool isTp = kv.Value.Pool == "3p";
+                double poolQu = isTp ? tpTotalQu : gemTotalQu;
+                double fracInPool = poolQu > 0.001 ? (kv.Value.Units / poolQu) : 0;
+                double pctOfShare = fracInPool * (isTp ? tpPctOfShare : gemPctOfShare);
+                double pctOfTotal = fracInPool * (isTp ? tpPctOfTotal : gemPctOfTotal);
+                sumPctOfShare += pctOfShare;
+                sumPctOfTotal += pctOfTotal;
+                totalCalls += kv.Value.Calls;
+
+                items.Add(new Dictionary<string, object>
+                {
+                    { "model", kv.Key },
+                    { "pool", kv.Value.Pool },
+                    { "calls", kv.Value.Calls },
+                    { "units", Math.Round(kv.Value.Units, 1) },
+                    { "shareOfMyMonth", allQu > 0.01 ? Math.Round((kv.Value.Units / allQu) * 100.0, 1) : 0 },
+                    { "pctOfMyShare", Math.Round(pctOfShare, 2) },
+                    { "pctOfTotalLimit", Math.Round(pctOfTotal, 2) },
+                    { "weight", kv.Value.Weight }
+                });
+            }
+            items.Sort((a, b) => ToDouble(b["pctOfMyShare"], 0).CompareTo(ToDouble(a["pctOfMyShare"], 0)));
+
+            return new Dictionary<string, object>
+            {
+                { "totalUnits", Math.Round(allQu, 1) },
+                { "totalCalls", totalCalls },
+                { "usedPctOfMyShare", Math.Round(sumPctOfShare, 1) },
+                { "remainingPctOfMyShare", Math.Round(Math.Max(0, 100.0 - sumPctOfShare), 1) },
+                { "usedPctOfTotalLimit", Math.Round(sumPctOfTotal, 1) },
+                { "items", items }
+            };
+        }
+
         // =========================== TRANSCRIPT SCANNER ===========================
 
         private class ModelStat { public string Pool; public int Calls; public double Units; public double Weight; }
 
         private class UsageAccumulator
         {
-            public double MonthUnits, GeminiMonthUnits, ThirdPartyMonthUnits, WeekUnits, GeminiWeekUnits, ThirdPartyWeekUnits, Window5hUnits;
+            public double MonthUnits, GeminiMonthUnits, ThirdPartyMonthUnits, WeekUnits, GeminiWeekUnits, ThirdPartyWeekUnits, Window5hUnits, Gemini5hUnits, ThirdParty5hUnits;
             public int MonthCalls, WeekCalls, Window5hCalls, ConversationsScanned;
             public long MonthInputTokens, MonthCacheReadTokens, MonthOutputTokens;
             public Dictionary<string, double> DailyUnits = new Dictionary<string, double>();
             public Dictionary<string, ModelStat> Models = new Dictionary<string, ModelStat>();
+            public Dictionary<string, ModelStat> ModelsWeek = new Dictionary<string, ModelStat>();
+            public Dictionary<string, ModelStat> Models5h = new Dictionary<string, ModelStat>();
         }
 
         private static UsageAccumulator ScanLocalTranscripts(DateTime cycleStartUtc, DateTime cycleEndUtc, DateTime weekStartUtc, DateTime weekEndUtc, DateTime win5hStartUtc, DateTime win5hEndUtc, DateTime nowUtc)
@@ -2212,10 +2318,18 @@ namespace LimitShareServer
                                 acc.WeekUnits += units;
                                 if (pool == "3p") acc.ThirdPartyWeekUnits += units; else acc.GeminiWeekUnits += units;
                                 acc.WeekCalls++;
+                                ModelStat msw;
+                                if (!acc.ModelsWeek.TryGetValue(model, out msw)) { msw = new ModelStat { Pool = pool, Weight = weight }; acc.ModelsWeek[model] = msw; }
+                                msw.Calls++; msw.Units += units;
                             }
                             if (tsUtc >= win5hStartUtc && tsUtc <= win5hEndUtc)
                             {
-                                acc.Window5hUnits += units; acc.Window5hCalls++;
+                                acc.Window5hUnits += units;
+                                if (pool == "3p") acc.ThirdParty5hUnits += units; else acc.Gemini5hUnits += units;
+                                acc.Window5hCalls++;
+                                ModelStat ms5;
+                                if (!acc.Models5h.TryGetValue(model, out ms5)) { ms5 = new ModelStat { Pool = pool, Weight = weight }; acc.Models5h[model] = ms5; }
+                                ms5.Calls++; ms5.Units += units;
                             }
                         }
                     }

@@ -292,6 +292,7 @@
   <div class="family-toolbar full-only">
     <div class="count-pills">
       <span class="hint" style="margin-right:4px;font-weight:600;" data-i18n="membersLabel">Участников:</span>
+      <button class="count-pill" data-count="1">1 (100%)</button>
       <button class="count-pill" data-count="2">2 (50%)</button>
       <button class="count-pill" data-count="3">3 (33%)</button>
       <button class="count-pill" data-count="4">4 (25%)</button>
@@ -318,8 +319,15 @@
   <div class="tab-panel active full-only" id="tab-overview">
     <div class="card">
       <div class="card-title">
-        <span data-i18n="allModelsChartTitle">Общая диаграмма расхода по всем моделям (Gemini + Claude/GPT)</span>
-        <span class="hint" id="tokensSummary">…</span>
+        <span data-i18n="allModelsChartTitle">Диаграмма расхода от вашего лимита (все модели)</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="seg-switch" title="Окно лимита для диаграммы">
+            <button class="seg-btn" data-donut="5h" data-i18n="fiveHLbl">5 часов</button>
+            <button class="seg-btn active" data-donut="week" data-i18n="weekLbl">Неделя</button>
+            <button class="seg-btn" data-donut="month" data-i18n="monthBtn">Месяц</button>
+          </div>
+          <span class="hint" id="tokensSummary">…</span>
+        </div>
       </div>
       <div class="donut-layout" id="modelsDonutWrap"></div>
       <div id="modelsList"></div>
@@ -500,7 +508,10 @@ const I18N = {
     monthBtn: 'Месяц', weekBtn: 'Неделя (agy)', eachBtn: 'Каждый отдельно', summaryBtn: 'Я / Остальные',
     membersLabel: 'Участников:', newMemberPh: 'Имя нового участника…', addBtn: '+ Добавить',
     tabOverview: 'Обзор и диаграмма моделей', tabSync: 'Синхронизация (GitHub Gist)', tabSettings: 'Настройки и калибровка',
-    allModelsChartTitle: 'Общая диаграмма расхода по всем моделям (Gemini + Claude/GPT)',
+    allModelsChartTitle: 'Диаграмма расхода от вашего лимита (все модели)',
+    ofYourCap: (sh) => sh >= 99.9 ? 'из 100% лимита' : `из ваших ${sh}%`,
+    ofCapShort: 'от вашей доли',
+    noCallsInWindow: 'За выбранный период запросов к моделям ещё не было.',
     dailyChartTitle: 'Расход по дням (QU) — все участники', dailyChartHint: 'Наведите на столбец для разбивки по людям',
     joinInviteLbl: 'Код приглашения для других участников (отправьте в личку в Telegram / WhatsApp)',
     joinInviteHint: 'Другим участникам не нужен аккаунт GitHub — они вставляют этот код JOIN:... и сразу подключаются. Код содержит Gist-токен (только право gist), не публикуйте его публично.',
@@ -554,7 +565,10 @@ const I18N = {
     monthBtn: 'Month', weekBtn: 'Week (agy)', eachBtn: 'Individual', summaryBtn: 'Me / Others',
     membersLabel: 'Members:', newMemberPh: 'New member name…', addBtn: '+ Add',
     tabOverview: 'Overview & Models Chart', tabSync: 'Sync (GitHub Gist)', tabSettings: 'Settings & Calibration',
-    allModelsChartTitle: 'Combined Usage Chart — All Models (Gemini + Claude/GPT)',
+    allModelsChartTitle: 'Usage vs Your Allocated Limit (All Models)',
+    ofYourCap: (sh) => sh >= 99.9 ? 'of 100% limit' : `of your ${sh}% share`,
+    ofCapShort: 'of your share',
+    noCallsInWindow: 'No model calls recorded in this window yet.',
     dailyChartTitle: 'Daily Usage (QU) — All Members', dailyChartHint: 'Hover a bar for per-member breakdown',
     joinInviteLbl: 'Family invite code (send privately via Telegram / WhatsApp)',
     joinInviteHint: 'Other members do NOT need a GitHub account — they just paste JOIN:... and connect immediately. Contains your gist-only token; keep it private.',
@@ -610,6 +624,7 @@ let formDirty = false;
 let periodView = 'month';
 let groupView = 'each';
 let poolView = 'gemini';
+let donutWindow = 'week'; // '5h' | 'week' | 'month'
 let lang = 'ru';
 let compactMode = false;
 
@@ -679,44 +694,54 @@ function renderAgyRow(bucket, remEl, resetEl, barEl) {
   barEl.className = 'thin-fill ' + cls;
 }
 
-function renderModelsDonut(models) {
+function renderModelsDonutAndList(data) {
   const t = T();
   const wrap = $('modelsDonutWrap');
+  const mList = $('modelsList');
   wrap.innerHTML = '';
-  if (!models || models.length === 0) return;
+  mList.innerHTML = '';
 
-  const totalQu = models.reduce((acc, m) => acc + Number(m.units || 0), 0);
-  const totalCalls = models.reduce((acc, m) => acc + Number(m.calls || 0), 0);
-  if (totalQu <= 0) return;
+  const s = data.summary || {};
+  const myShare = Number(s.mySharePercent || 50);
+  const byWin = data.modelsByWindow || {};
+  const winData = byWin[donutWindow] || { items: data.models || [], usedPctOfMyShare: 0, remainingPctOfMyShare: 100, totalUnits: 0, totalCalls: 0 };
+  const models = winData.items || [];
+  const usedPct = Math.max(0, Number(winData.usedPctOfMyShare || 0));
+  const remPct = Math.max(0, Number(winData.remainingPctOfMyShare ?? Math.max(0, 100 - usedPct)));
+  const warnThr = Number(data.settings?.warnThresholdPercent ?? 80);
 
   const r = 56, cx = 74, cy = 74, C = 2 * Math.PI * r;
   let offset = 0;
   let circles = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-1)" stroke-width="18" />`;
 
+  const scale = usedPct > 100 ? (100 / usedPct) : 1;
   models.forEach((m, idx) => {
     const color = MODEL_COLORS[idx % MODEL_COLORS.length];
-    const frac = Math.max(0, Number(m.units || 0) / totalQu);
-    const len = frac * C;
-    const gap = models.length > 1 ? Math.min(2.5, len * 0.15) : 0;
+    const slicePct = Math.max(0, Number(m.pctOfMyShare || 0));
+    if (slicePct <= 0) return;
+    const len = ((slicePct * scale) / 100) * C;
+    const gap = models.length > 1 ? Math.min(2.0, len * 0.15) : 0;
     circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="18"
-      stroke-dasharray="${Math.max(0, len - gap).toFixed(2)} ${(C - Math.max(0, len - gap)).toFixed(2)}"
+      stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} ${(C - Math.max(0.5, len - gap)).toFixed(2)}"
       stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})">
-      <title>${esc(m.model)}: ${m.units} QU (${m.shareOfMyMonth}%)</title></circle>`;
+      <title>${esc(m.model)}: ${slicePct.toFixed(1)}% ${t.ofCapShort} (${m.units} QU)</title></circle>`;
     offset += len;
   });
 
+  const centerColor = usedPct >= 100 ? 'var(--err)' : (usedPct >= warnThr ? 'var(--warn)' : 'var(--txt-1)');
   const svgWrap = document.createElement('div');
   svgWrap.className = 'donut-svg-wrap';
   svgWrap.innerHTML = `<svg width="148" height="148" viewBox="0 0 148 148">${circles}</svg>
     <div class="donut-center">
-      <div class="donut-total">${totalQu.toFixed(0)}</div>
-      <div class="donut-sub">${t.totalQu}<br/>${totalCalls} ${t.callsShort}</div>
+      <div class="donut-total" style="color:${centerColor}">${usedPct.toFixed(1)}%</div>
+      <div class="donut-sub">${t.ofYourCap(myShare)}</div>
     </div>`;
 
   const leg = document.createElement('div');
   leg.className = 'donut-legend';
   models.forEach((m, idx) => {
     const color = MODEL_COLORS[idx % MODEL_COLORS.length];
+    const pctSh = Number(m.pctOfMyShare || 0);
     const row = document.createElement('div');
     row.className = 'donut-leg-row';
     row.innerHTML = `
@@ -725,12 +750,43 @@ function renderModelsDonut(models) {
         <span class="donut-leg-name" title="${esc(m.model)}">${esc(m.model)}</span>
         <span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span>
       </div>
-      <span><b>${m.shareOfMyMonth}%</b> · ${m.units} QU</span>`;
+      <span><b>${pctSh.toFixed(1)}%</b> · ${m.units} QU</span>`;
     leg.appendChild(row);
   });
 
+  const freeRow = document.createElement('div');
+  freeRow.className = 'donut-leg-row';
+  freeRow.style.marginTop = '4px';
+  freeRow.style.paddingTop = '6px';
+  freeRow.style.borderTop = '1px solid var(--brd)';
+  freeRow.innerHTML = `
+    <div class="donut-leg-left">
+      <span class="swatch" style="background:var(--bg-1);border:1px solid var(--brd)"></span>
+      <span style="color:var(--txt-2);font-weight:600;">${t.freeLbl} (${t.ofYourCap(myShare)})</span>
+    </div>
+    <span style="color:var(--ok);font-weight:700;">${remPct.toFixed(1)}%</span>`;
+  leg.appendChild(freeRow);
+
   wrap.appendChild(svgWrap);
   wrap.appendChild(leg);
+
+  if (models.length === 0) {
+    mList.innerHTML = `<div class="hint">${t.noCallsInWindow}</div>`;
+  } else {
+    models.forEach((m, idx) => {
+      const color = MODEL_COLORS[idx % MODEL_COLORS.length];
+      const pctSh = Number(m.pctOfMyShare || 0);
+      const row = document.createElement('div');
+      row.className = 'model-row';
+      row.innerHTML = `
+        <div class="model-top">
+          <span><span class="swatch" style="background:${color};display:inline-block;margin-right:6px;"></span><span class="model-name">${esc(m.model)}</span><span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span></span>
+          <span><b>${pctSh.toFixed(1)}%</b> ${t.ofCapShort} · ${m.units} QU · ${m.calls} ${t.callsShort} · ×${m.weight}</span>
+        </div>
+        <div class="model-bar"><div class="model-bar-fill" style="width:${Math.min(100, pctSh)}%;background:${color}"></div></div>`;
+      mList.appendChild(row);
+    });
+  }
 }
 
 function renderSplitAndCards(data) {
@@ -989,27 +1045,8 @@ function render(data) {
   const totalTok = (tok.inputTokens || 0) + (tok.cacheReadTokens || 0) + (tok.outputTokens || 0);
   $('tokensSummary').textContent = `${fmtNum(totalTok)} tok (in ${fmtNum(tok.inputTokens)} · cache ${fmtNum(tok.cacheReadTokens)} · out ${fmtNum(tok.outputTokens)})`;
 
-  // All-models Donut Chart + bars
-  const models = data.models || [];
-  renderModelsDonut(models);
-  const mList = $('modelsList');
-  mList.innerHTML = '';
-  if (models.length === 0) {
-    mList.innerHTML = `<div class="hint">${t.noModelsYet}</div>`;
-  } else {
-    models.forEach((m, idx) => {
-      const color = MODEL_COLORS[idx % MODEL_COLORS.length];
-      const row = document.createElement('div');
-      row.className = 'model-row';
-      row.innerHTML = `
-        <div class="model-top">
-          <span><span class="swatch" style="background:${color};display:inline-block;margin-right:6px;"></span><span class="model-name">${esc(m.model)}</span><span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span></span>
-          <span><b>${m.units} QU</b> (${m.shareOfMyMonth}%) · ${m.calls} ${t.callsShort} · ×${m.weight}</span>
-        </div>
-        <div class="model-bar"><div class="model-bar-fill" style="width:${Math.min(100, m.shareOfMyMonth)}%;background:${color}"></div></div>`;
-      mList.appendChild(row);
-    });
-  }
+  // All-models Quota-Relative Donut Chart + bars (5h / week / month)
+  renderModelsDonutAndList(data);
 
   // Daily stacked bar chart
   const series = data.dailySeries || [];
@@ -1093,6 +1130,13 @@ $('compactToggleBtn').addEventListener('click', () => {
   callServer('app_save_settings', { compactMode });
 });
 
+document.querySelectorAll('[data-donut]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-donut]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active'); donutWindow = btn.dataset.donut;
+    if (latestData) renderModelsDonutAndList(latestData);
+  });
+});
 document.querySelectorAll('[data-pool]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-pool]').forEach((b) => b.classList.remove('active'));
