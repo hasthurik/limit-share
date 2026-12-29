@@ -25,7 +25,9 @@ try {
     if (-not $extracted) { throw "Archive extraction failed." }
 
     Write-Host "[2/2] Running installer..." -ForegroundColor Yellow
-    & (Join-Path $extracted.FullName "install.ps1")
+    $installerPath = Join-Path $extracted.FullName "install.ps1"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $installerPath
+    if ($LASTEXITCODE -ne 0) { throw "Installer exited with code $LASTEXITCODE." }
 }
 finally {
     Remove-Item -Recurse -Force $tmpRoot -ErrorAction SilentlyContinue
