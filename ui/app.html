@@ -1008,7 +1008,7 @@ function render(data) {
   // Clean header status meta
   const dotCls = sync.status === 'connected' ? 'ok' : (sync.status === 'error' ? 'err' : (agy.available ? 'ok' : 'warn'));
   const syncShort = sync.status === 'connected' ? `${(data.members || []).length} ${t.pcWord}` : t.standalone;
-  $('headerMeta').innerHTML = `<span class="dot ${dotCls}"></span><span>${syncShort} · ${t.daysLeft(s.daysRemaining)}</span>`;
+  $('headerMeta').innerHTML = `<span class="dot ${dotCls}"></span><span>${syncShort}</span>`;
   $('homeUpdatedMeta').textContent = `${t.updatedWord}: ${data.generatedAtLocal ? data.generatedAtLocal.slice(11, 16) : ''}`;
 
   // Alert banner ONLY when warning or danger
