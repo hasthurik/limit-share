@@ -135,7 +135,7 @@
 
   .member-list { display: flex; flex-direction: column; gap: 8px; }
   .member-row {
-    display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(110px, 1.4fr) auto; align-items: center; gap: 12px;
+    display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(110px, 1.4fr) 56px 22px; align-items: center; gap: 10px;
     padding: 9px 11px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--brd);
   }
   @media (max-width: 560px) { .member-row { grid-template-columns: 1fr; gap: 6px; } }
@@ -143,10 +143,10 @@
   .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
   .m-name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-sub { font-size: 11px; color: var(--txt-3); }
-  .m-bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .m-bar-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .m-bar-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--txt-2); }
-  .m-right { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 12.5px; white-space: nowrap; }
-  .m-pct { font-weight: 800; font-size: 14px; }
+  .m-pct { font-weight: 800; font-size: 14px; text-align: right; white-space: nowrap; }
+  .m-act { display: flex; align-items: center; justify-content: center; width: 22px; }
   .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--brd); font-size: 11.5px; color: var(--txt-3); flex-wrap: wrap; gap: 8px; }
 
   /* Analytics: Donut + Single Unified Model List */
@@ -831,10 +831,8 @@ function renderHomeView(data) {
         <div class="m-bar-top"><span>${rItem.ofShare.toFixed(0)}% ${t.ofShare} (${rItem.cap}%)</span></div>
         <div class="thin-track"><div class="thin-fill" style="width:${Math.min(100, rItem.ofShare)}%;background:${barClr}"></div></div>
       </div>
-      <div class="m-right">
-        <span class="m-pct">${rItem.pct.toFixed(1)}%</span>
-        ${rItem.canRemove ? `<button class="icon-btn" data-remove="${esc(rItem.id)}" data-src="${esc(rItem.source)}" data-file="${esc(rItem.fileName)}">${SVG_ICONS.close}</button>` : ''}
-      </div>`;
+      <div class="m-pct">${rItem.pct.toFixed(1)}%</div>
+      <div class="m-act">${rItem.canRemove ? `<button class="icon-btn" data-remove="${esc(rItem.id)}" data-src="${esc(rItem.source)}" data-file="${esc(rItem.fileName)}">${SVG_ICONS.close}</button>` : ''}</div>`;
     list.appendChild(rowEl);
   }
 
