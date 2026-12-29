@@ -23,9 +23,11 @@ namespace LimitShareServer
         private const string AppUri = "ui://limit-share/app.html";
 
         private static readonly object AgyLock = new object();
+        private static readonly object SyncLock = new object();
         private static AgySnapshot _cachedAgy;
         private static DateTime _cachedAgyAtUtc = DateTime.MinValue;
         private static int _agyRefreshing = 0;
+        private static Timer _bgSyncTimer;
         private const int AgyCacheTtlSeconds = 60;
 
         private class TranscriptStep
@@ -114,6 +116,9 @@ namespace LimitShareServer
                 return;
             }
 
+            // Background Gist/Folder push timer: keeps member_<id>.json fresh even when UI tab is closed!
+            _bgSyncTimer = new Timer(_ => BackgroundSyncTick(), null, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(3));
+
             string line;
             while ((line = stdin.ReadLine()) != null)
             {
@@ -131,6 +136,23 @@ namespace LimitShareServer
                     Console.Error.WriteLine("[limit-share] parse error: " + ex.Message);
                 }
             }
+        }
+
+        private static void BackgroundSyncTick()
+        {
+            try
+            {
+                var settings = LoadSettings();
+                string gistId = Convert.ToString(settings["gistId"]).Trim();
+                string gistToken = Convert.ToString(settings["gistToken"]).Trim();
+                string syncFolder = Convert.ToString(settings["syncFolderPath"]).Trim();
+                if ((string.IsNullOrEmpty(gistId) || string.IsNullOrEmpty(gistToken)) && string.IsNullOrEmpty(syncFolder))
+                    return;
+
+                // Runs lightweight scan + dirty-checked push (0 API calls if nothing changed!)
+                BuildDashboardPayload(false, false);
+            }
+            catch { }
         }
 
         private static void HandleRequest(Dictionary<string, object> req)
@@ -1721,6 +1743,8 @@ namespace LimitShareServer
             double daysElapsed = Math.Max(0.1, (nowLocal - cycleStartLocal).TotalDays);
             int daysRemaining = Math.Max(0, (int)Math.Ceiling((cycleEndLocal - nowLocal).TotalDays));
 
+            lock (SyncLock)
+            {
             // 1. Live official agy CLI quota
             var agy = FetchAgyUsage(settings, forceAgy);
 
@@ -1728,6 +1752,11 @@ namespace LimitShareServer
                 ? agy.GeminiWeekly.ResetTimeUtc.Value : nowUtc.AddMinutes(5);
             DateTime gemWeekStartUtc = (agy.Available && agy.GeminiWeekly.ResetTimeUtc.HasValue && agy.GeminiWeekly.ResetTimeUtc.Value.Year > 2000)
                 ? gemWeekEndUtc.AddDays(-7) : nowUtc.AddDays(-7);
+
+            DateTime tpWeekEndUtc = (agy.Available && agy.ThirdPartyWeekly.ResetTimeUtc.HasValue && agy.ThirdPartyWeekly.ResetTimeUtc.Value.Year > 2000)
+                ? agy.ThirdPartyWeekly.ResetTimeUtc.Value : gemWeekEndUtc;
+            DateTime tpWeekStartUtc = (agy.Available && agy.ThirdPartyWeekly.ResetTimeUtc.HasValue && agy.ThirdPartyWeekly.ResetTimeUtc.Value.Year > 2000)
+                ? tpWeekEndUtc.AddDays(-7) : gemWeekStartUtc;
 
             DateTime gem5hEndUtc = (agy.Available && agy.Gemini5h.ResetTimeUtc.HasValue && agy.Gemini5h.ResetTimeUtc.Value.Year > 2000)
                 ? agy.Gemini5h.ResetTimeUtc.Value : nowUtc.AddMinutes(5);
@@ -1738,8 +1767,12 @@ namespace LimitShareServer
                 ? agy.GeminiWeekly.ResetTimeUtc.Value.ToString("yyyy-MM-ddTHH", CultureInfo.InvariantCulture)
                 : "rolling_" + nowUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-            // 2. Local transcript scan
-            var localUsage = ScanLocalTranscripts(cycleStartUtc, cycleEndUtc, gemWeekStartUtc, gemWeekEndUtc, gem5hStartUtc, gem5hEndUtc, nowUtc);
+            string activeTpWeekKey = (agy.Available && agy.ThirdPartyWeekly.ResetTimeUtc.HasValue && agy.ThirdPartyWeekly.ResetTimeUtc.Value.Year > 2000)
+                ? agy.ThirdPartyWeekly.ResetTimeUtc.Value.ToString("yyyy-MM-ddTHH", CultureInfo.InvariantCulture)
+                : activeWeekKey;
+
+            // 2. Local transcript scan (separate exact windows for Gemini vs Claude/GPT!)
+            var localUsage = ScanLocalTranscripts(cycleStartUtc, cycleEndUtc, gemWeekStartUtc, gemWeekEndUtc, tpWeekStartUtc, tpWeekEndUtc, gem5hStartUtc, gem5hEndUtc, nowUtc);
 
             string myId = Convert.ToString(settings["memberId"]);
             string myName = Convert.ToString(settings["memberName"]);
@@ -1764,6 +1797,7 @@ namespace LimitShareServer
                 { "memberName", myName },
                 { "cycleKey", cycleKey },
                 { "activeWeekKey", activeWeekKey },
+                { "activeTpWeekKey", activeTpWeekKey },
                 { "updatedAtUtc", nowUtc.ToString("o") },
                 { "monthUnits", Math.Round(localUsage.MonthUnits, 2) },
                 { "geminiMonthUnits", Math.Round(localUsage.GeminiMonthUnits, 2) },
@@ -1970,17 +2004,17 @@ namespace LimitShareServer
             double monthlyBudget = Math.Round(weeklyBudget * 4.33);
             double tpMonthlyBudget = Math.Round(tpWeeklyBudget * 4.33);
 
-            // Auto-calibrate Claude & GPT (3p) weekly budget from agy when >= 2% used
+            // Auto-calibrate Claude & GPT (3p) weekly budget ONLY when all peers are fresh & plausible
             double googleTpWeekUsedPct = agy.Available && agy.ThirdPartyWeekly.Present ? agy.ThirdPartyWeekly.UsedPercent : -1;
             double totalKnownTpWk = 0;
             foreach (var m in memberOrder) totalKnownTpWk += m.ThirdPartyWeekUnits;
-            if (googleTpWeekUsedPct >= 2.0 && totalKnownTpWk > 20.0)
+            if (googleTpWeekUsedPct >= 2.0 && totalKnownTpWk > 100.0)
             {
                 bool allActiveKnownTp = (syncStatus == "connected" && allPeersFresh && memberOrder.Count >= plannedCount);
-                if (allActiveKnownTp || (!tpBudgetCalibrated && syncStatus != "connected"))
+                if (allActiveKnownTp || (!tpBudgetCalibrated && syncStatus != "connected" && plannedCount == 1))
                 {
                     double inferredTp = totalKnownTpWk / (googleTpWeekUsedPct / 100.0);
-                    if (inferredTp >= 200 && inferredTp <= 500000)
+                    if (inferredTp >= 500 && inferredTp <= 500000)
                     {
                         tpWeeklyBudget = tpBudgetCalibrated ? Math.Round((tpWeeklyBudget * 0.7) + (inferredTp * 0.3)) : Math.Round(inferredTp);
                         tpMonthlyBudget = Math.Round(tpWeeklyBudget * 4.33);
@@ -1991,13 +2025,17 @@ namespace LimitShareServer
                 }
             }
 
-            // Concurrency-safe zero-double-counting attribution for Claude & GPT (3p) pool
+            // Concurrency-safe zero-double-counting attribution for Claude & GPT (3p) pool:
+            // CRITICAL GUARD: only stretch to 100% of Google's usage if ALL peers are fresh AND totalKnownTpWk is plausible!
+            // Otherwise, cap each member to their own calibrated local QU and put the unexplained remainder in Residual!
             double tpResidualWeeklyPct = 0;
             double tpCombinedWeeklyPct = 0;
             if (googleTpWeekUsedPct >= 0)
             {
                 tpCombinedWeeklyPct = googleTpWeekUsedPct;
-                bool fullFamilySyncedTp = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownTpWk > 0.1);
+                double expectedTpQu = (googleTpWeekUsedPct / 100.0) * tpWeeklyBudget;
+                bool tpPlausible = totalKnownTpWk > 0.1 && (totalKnownTpWk >= expectedTpQu * 0.35);
+                bool fullFamilySyncedTp = (syncStatus == "connected" && allPeersFresh && liveSyncedPeers + 1 >= plannedCount && tpPlausible);
                 if (fullFamilySyncedTp)
                 {
                     foreach (var m in memberOrder) m.TpWeeklyPercent = googleTpWeekUsedPct * (m.ThirdPartyWeekUnits / totalKnownTpWk);
@@ -2042,7 +2080,9 @@ namespace LimitShareServer
             if (googleGeminiWeekUsedPct >= 0)
             {
                 combinedWeeklyPct = googleGeminiWeekUsedPct;
-                bool fullFamilySynced = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownGemWk > 0.1);
+                double expectedGemQu = (googleGeminiWeekUsedPct / 100.0) * weeklyBudget;
+                bool gemPlausible = totalKnownGemWk > 0.1 && (totalKnownGemWk >= expectedGemQu * 0.35);
+                bool fullFamilySynced = (syncStatus == "connected" && allPeersFresh && liveSyncedPeers + 1 >= plannedCount && gemPlausible);
                 if (fullFamilySynced)
                 {
                     foreach (var m in memberOrder) m.WeeklyPercent = googleGeminiWeekUsedPct * (m.GeminiWeekUnits / totalKnownGemWk);
@@ -2298,6 +2338,7 @@ namespace LimitShareServer
                 { "modelsByWindow", modelsByWindow },
                 { "settings", safeSettings }
             };
+            } // end lock (SyncLock)
         }
 
         private static MemberRecord ParseExternalMember(string id, Dictionary<string, object> raw, string source, string fileName, string cycleKey, string activeWeekKey, DateTime nowUtc)
@@ -2465,7 +2506,7 @@ namespace LimitShareServer
             return steps;
         }
 
-        private static UsageAccumulator ScanLocalTranscripts(DateTime cycleStartUtc, DateTime cycleEndUtc, DateTime weekStartUtc, DateTime weekEndUtc, DateTime win5hStartUtc, DateTime win5hEndUtc, DateTime nowUtc)
+        private static UsageAccumulator ScanLocalTranscripts(DateTime cycleStartUtc, DateTime cycleEndUtc, DateTime weekStartUtc, DateTime weekEndUtc, DateTime tpWeekStartUtc, DateTime tpWeekEndUtc, DateTime win5hStartUtc, DateTime win5hEndUtc, DateTime nowUtc)
         {
             var acc = new UsageAccumulator();
             if (!Directory.Exists(_brainDir)) return acc;
@@ -2499,7 +2540,10 @@ namespace LimitShareServer
                         if (!acc.Models.TryGetValue(st.Model, out ms)) { ms = new ModelStat { Pool = st.Pool, Weight = st.Weight }; acc.Models[st.Model] = ms; }
                         ms.Calls++; ms.Units += st.Units;
                     }
-                    if (st.TsUtc >= weekStartUtc && st.TsUtc <= weekEndUtc)
+                    bool inPoolWeek = (st.Pool == "3p")
+                        ? (st.TsUtc >= tpWeekStartUtc && st.TsUtc <= tpWeekEndUtc)
+                        : (st.TsUtc >= weekStartUtc && st.TsUtc <= weekEndUtc);
+                    if (inPoolWeek)
                     {
                         acc.WeekUnits += st.Units;
                         if (st.Pool == "3p") acc.ThirdPartyWeekUnits += st.Units; else acc.GeminiWeekUnits += st.Units;
