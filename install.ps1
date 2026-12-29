@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 
 Write-Host ""
 Write-Host "==============================================" -ForegroundColor Cyan
-Write-Host "  Antigravity Limit Share - Installer (v1.0)" -ForegroundColor Cyan
+Write-Host "  Antigravity Limit Share - Installer (v2.0)" -ForegroundColor Cyan
 Write-Host "==============================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -15,6 +15,12 @@ $tgtFull = [System.IO.Path]::GetFullPath($targetDir).TrimEnd('\')
 
 if ($srcFull -ne $tgtFull) {
     Write-Host "[1/3] Copying Limit Share plugin to $targetDir ..." -ForegroundColor Yellow
+    $running = Get-Process -Name "limit-share-server" -ErrorAction SilentlyContinue
+    if ($running) {
+        Write-Host "      Stopping running limit-share-server process before update..." -ForegroundColor DarkYellow
+        $running | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 350
+    }
     New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
     foreach ($sub in @("plugin.json", "mcp_config.json", "README.md", "assets", "bin", "src", "ui", "skills")) {
         $from = Join-Path $srcDir $sub
@@ -73,7 +79,7 @@ Write-Host "==============================================" -ForegroundColor Gre
 Write-Host "Next steps:"
 Write-Host "  1. Restart Antigravity App."
 Write-Host "  2. Open 'Limit Share' from the left sidebar (or '+' in side pane)."
-Write-Host "  3. Optional sync ('Синхронизация (GitHub Gist)' tab):"
+Write-Host "  3. Optional sync ('Синхронизация' / 'Sync' tab):"
 Write-Host "     - Organizer (PC #1): 'Открыть страницу токена GitHub' -> 'Создать семейный Gist'."
 Write-Host "     - Other members (PC #2..6): paste the JOIN:... invite code (no GitHub account needed!)."
 Write-Host ""

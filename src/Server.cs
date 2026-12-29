@@ -142,15 +142,18 @@ namespace LimitShareServer
         {
             try
             {
-                var settings = LoadSettings();
-                string gistId = Convert.ToString(settings["gistId"]).Trim();
-                string gistToken = Convert.ToString(settings["gistToken"]).Trim();
-                string syncFolder = Convert.ToString(settings["syncFolderPath"]).Trim();
-                if ((string.IsNullOrEmpty(gistId) || string.IsNullOrEmpty(gistToken)) && string.IsNullOrEmpty(syncFolder))
-                    return;
+                lock (SyncLock)
+                {
+                    var settings = LoadSettings();
+                    string gistId = Convert.ToString(settings["gistId"]).Trim();
+                    string gistToken = Convert.ToString(settings["gistToken"]).Trim();
+                    string syncFolder = Convert.ToString(settings["syncFolderPath"]).Trim();
+                    if ((string.IsNullOrEmpty(gistId) || string.IsNullOrEmpty(gistToken)) && string.IsNullOrEmpty(syncFolder))
+                        return;
 
-                // Runs lightweight scan + dirty-checked push (0 API calls if nothing changed!)
-                BuildDashboardPayload(false, false);
+                    // Runs lightweight scan + dirty-checked push (0 API calls if nothing changed!)
+                    BuildDashboardPayload(false, false);
+                }
             }
             catch { }
         }
@@ -183,7 +186,7 @@ namespace LimitShareServer
                             { "serverInfo", new Dictionary<string, object>
                                 {
                                     { "name", "limit-share" },
-                                    { "version", "1.1.0" }
+                                    { "version", "2.0.0" }
                                 }
                             }
                         };
@@ -467,6 +470,14 @@ namespace LimitShareServer
 
         private static Dictionary<string, object> HandleToolCall(string name, Dictionary<string, object> args)
         {
+            lock (SyncLock)
+            {
+                return HandleToolCallLocked(name, args);
+            }
+        }
+
+        private static Dictionary<string, object> HandleToolCallLocked(string name, Dictionary<string, object> args)
+        {
             switch (name)
             {
                 case "open_limit_share":
@@ -553,6 +564,7 @@ namespace LimitShareServer
                         _lastPushedFingerprint = "";
                         _lastGistPollUtc = DateTime.MinValue;
                         _cachedGistFiles = null;
+                        SaveGistCacheToDisk();
                     }
 
                     SaveSettings(settings);
@@ -1502,16 +1514,26 @@ namespace LimitShareServer
                     psi.EnvironmentVariables["HTTPS_PROXY"] = proxy;
                 }
 
-                using (var proc = Process.Start(psi))
+                using (var proc = new Process { StartInfo = psi })
                 {
-                    string outText = proc.StandardOutput.ReadToEnd();
-                    string errText = proc.StandardError.ReadToEnd();
+                    var outSb = new StringBuilder();
+                    var errSb = new StringBuilder();
+                    proc.OutputDataReceived += (s, e) => { if (e.Data != null) outSb.AppendLine(e.Data); };
+                    proc.ErrorDataReceived += (s, e) => { if (e.Data != null) errSb.AppendLine(e.Data); };
+                    proc.Start();
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+
                     if (!proc.WaitForExit(12000))
                     {
                         try { proc.Kill(); } catch { }
                         snap.Error = "Таймаут опроса agy usage --json";
                         lock (AgyLock) { return _cachedAgy ?? snap; }
                     }
+                    // Ensure async stdout/stderr event handlers finish flushing
+                    proc.WaitForExit();
+                    string outText = outSb.ToString();
+                    string errText = errSb.ToString();
                     if (proc.ExitCode != 0 || string.IsNullOrWhiteSpace(outText))
                     {
                         string msg = string.IsNullOrWhiteSpace(errText) ? outText : errText;
@@ -1680,11 +1702,15 @@ namespace LimitShareServer
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                string tmp = path + ".tmp";
-                File.WriteAllText(tmp, Json.Serialize(obj), new UTF8Encoding(false));
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path);
+                lock (SyncLock)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    string tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    var localSer = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+                    File.WriteAllText(tmp, localSer.Serialize(obj), new UTF8Encoding(false));
+                    if (File.Exists(path)) File.Delete(path);
+                    File.Move(tmp, path);
+                }
             }
             catch (Exception ex) { Console.Error.WriteLine("[limit-share] write error (" + path + "): " + ex.Message); }
         }
@@ -1876,7 +1902,7 @@ namespace LimitShareServer
                         string otherId = other.ContainsKey("memberId") ? SanitizeId(Convert.ToString(other["memberId"])) : Path.GetFileNameWithoutExtension(fname);
                         if (string.IsNullOrEmpty(otherId) || !seenIds.Add(otherId)) continue;
 
-                        var rec = ParseExternalMember(otherId, other, "gist", fname, cycleKey, activeWeekKey, nowUtc);
+                        var rec = ParseExternalMember(otherId, other, "gist", fname, cycleKey, activeWeekKey, activeTpWeekKey, nowUtc);
                         memberOrder.Add(rec);
                         liveSyncedPeers++;
                         if (!rec.IsFresh) allPeersFresh = false;
@@ -1922,7 +1948,7 @@ namespace LimitShareServer
                                 string otherId = other.ContainsKey("memberId") ? SanitizeId(Convert.ToString(other["memberId"])) : Path.GetFileNameWithoutExtension(f);
                                 if (string.IsNullOrEmpty(otherId) || !seenIds.Add(otherId)) continue;
 
-                                var rec = ParseExternalMember(otherId, other, "folder", Path.GetFileName(f), cycleKey, activeWeekKey, nowUtc);
+                                var rec = ParseExternalMember(otherId, other, "folder", Path.GetFileName(f), cycleKey, activeWeekKey, activeTpWeekKey, nowUtc);
                                 memberOrder.Add(rec);
                                 liveSyncedPeers++;
                                 if (!rec.IsFresh) allPeersFresh = false;
@@ -1958,7 +1984,7 @@ namespace LimitShareServer
             {
                 if (!seenIds.Add(kv.Key)) continue;
                 string src = kv.Value.ContainsKey("source") ? Convert.ToString(kv.Value["source"]) : "code";
-                var rec = ParseExternalMember(kv.Key, kv.Value, src, "", cycleKey, activeWeekKey, nowUtc);
+                var rec = ParseExternalMember(kv.Key, kv.Value, src, "", cycleKey, activeWeekKey, activeTpWeekKey, nowUtc);
                 memberOrder.Add(rec);
                 if (src == "code") importedCount++;
             }
@@ -2209,7 +2235,7 @@ namespace LimitShareServer
             double googleGem5hUsed = agy.Available && agy.Gemini5h.Present ? agy.Gemini5h.UsedPercent : -1;
             if (googleGem5hUsed >= 0)
             {
-                bool fullSynced5h = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownGem5h > 0.1);
+                bool fullSynced5h = (syncStatus == "connected" && allPeersFresh && liveSyncedPeers + 1 >= plannedCount && totalKnownGem5h > 0.1);
                 if (fullSynced5h)
                 {
                     myGem5hPctOfTotal = googleGem5hUsed * (meRec.Gemini5hUnits / totalKnownGem5h);
@@ -2235,7 +2261,7 @@ namespace LimitShareServer
             double googleTp5hUsed = agy.Available && agy.ThirdParty5h.Present ? agy.ThirdParty5h.UsedPercent : -1;
             if (googleTp5hUsed >= 0)
             {
-                bool fullSyncedTp5h = (syncStatus == "connected" && liveSyncedPeers + 1 >= plannedCount && totalKnownTp5h > 0.1);
+                bool fullSyncedTp5h = (syncStatus == "connected" && allPeersFresh && liveSyncedPeers + 1 >= plannedCount && totalKnownTp5h > 0.1);
                 if (fullSyncedTp5h)
                     myTp5hPctOfTotal = googleTp5hUsed * (meRec.ThirdParty5hUnits / totalKnownTp5h);
                 else if (plannedCount == 1)
@@ -2341,16 +2367,22 @@ namespace LimitShareServer
             } // end lock (SyncLock)
         }
 
-        private static MemberRecord ParseExternalMember(string id, Dictionary<string, object> raw, string source, string fileName, string cycleKey, string activeWeekKey, DateTime nowUtc)
+        private static MemberRecord ParseExternalMember(string id, Dictionary<string, object> raw, string source, string fileName, string cycleKey, string activeWeekKey, string activeTpWeekKey, DateTime nowUtc)
         {
             string mName = raw.ContainsKey("memberName") ? Convert.ToString(raw["memberName"]) : id;
             if (string.IsNullOrEmpty(mName)) mName = id;
             string rCycle = raw.ContainsKey("cycleKey") ? Convert.ToString(raw["cycleKey"]) : "";
             string rWeek = raw.ContainsKey("activeWeekKey") ? Convert.ToString(raw["activeWeekKey"]) : "";
+            string rTpWeek = raw.ContainsKey("activeTpWeekKey") ? Convert.ToString(raw["activeTpWeekKey"]) : rWeek;
             string rUpd = raw.ContainsKey("updatedAtUtc") ? Convert.ToString(raw["updatedAtUtc"]) : "";
 
             bool sameCycle = string.IsNullOrEmpty(rCycle) || string.Equals(rCycle, cycleKey, StringComparison.Ordinal);
             bool sameWeek = sameCycle && (string.IsNullOrEmpty(rWeek) || string.Equals(rWeek, activeWeekKey, StringComparison.Ordinal));
+            bool sameTpWeek = sameCycle && (string.IsNullOrEmpty(rTpWeek) || string.Equals(rTpWeek, activeTpWeekKey, StringComparison.Ordinal));
+
+            DateTime updDt;
+            bool hasUpdDt = DateTime.TryParse(rUpd, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out updDt);
+            bool within5h = !hasUpdDt || (nowUtc - updDt).TotalHours <= 5.0;
 
             var rec = new MemberRecord { Id = id, Name = mName, IsMe = false, Source = source, FileName = fileName, LastSyncUtc = rUpd };
             if (sameCycle)
@@ -2365,16 +2397,24 @@ namespace LimitShareServer
             {
                 rec.WeekUnits = ToDouble(raw.ContainsKey("weekUnits") ? raw["weekUnits"] : null, 0);
                 rec.GeminiWeekUnits = raw.ContainsKey("geminiWeekUnits") ? ToDouble(raw["geminiWeekUnits"], rec.WeekUnits) : rec.WeekUnits;
+            }
+            if (sameTpWeek)
+            {
                 rec.ThirdPartyWeekUnits = ToDouble(raw.ContainsKey("thirdPartyWeekUnits") ? raw["thirdPartyWeekUnits"] : null, 0);
+            }
+            if (sameWeek && within5h)
+            {
                 rec.Window5hUnits = ToDouble(raw.ContainsKey("window5hUnits") ? raw["window5hUnits"] : null, 0);
                 rec.Gemini5hUnits = raw.ContainsKey("gemini5hUnits") ? ToDouble(raw["gemini5hUnits"], rec.Window5hUnits) : rec.Window5hUnits;
+            }
+            if (sameTpWeek && within5h)
+            {
                 rec.ThirdParty5hUnits = ToDouble(raw.ContainsKey("thirdParty5hUnits") ? raw["thirdParty5hUnits"] : null, 0);
             }
 
-            DateTime updDt;
-            if (DateTime.TryParse(rUpd, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out updDt))
+            if (hasUpdDt && (nowUtc - updDt).TotalMinutes <= 20)
             {
-                if ((nowUtc - updDt).TotalMinutes <= 20) rec.IsFresh = true;
+                rec.IsFresh = true;
             }
             return rec;
         }

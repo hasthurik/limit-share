@@ -1,7 +1,7 @@
 {
   "name": "limit-share",
   "displayName": "Limit Share",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Live Google Antigravity quota monitor & family/team limit sharing (1–6+ members): exact Gemini & Claude/GPT quotas via agy CLI, RU/EN UI switcher, combined all-models usage donut chart, compact mini-strip mode, and zero-conflict GitHub Gist sync.",
   "logo": "assets/logo.jpg",
   "suggestedPrompts": [

@@ -7,169 +7,182 @@
 <style>
   :root {
     --bg-1: var(--color-background-primary, #0f172a);
-    --bg-2: var(--color-background-secondary, #1e293b);
-    --bg-3: var(--color-background-tertiary, #334155);
+    --bg-2: var(--color-background-secondary, #182235);
+    --bg-3: var(--color-background-tertiary, #28354d);
     --txt-1: var(--color-text-primary, #f8fafc);
     --txt-2: var(--color-text-secondary, #94a3b8);
     --txt-3: var(--color-text-tertiary, #64748b);
-    --brd: var(--color-border-primary, rgba(148, 163, 184, 0.22));
+    --brd: var(--color-border-primary, rgba(148, 163, 184, 0.18));
     --ok: var(--color-text-success, #22c55e);
     --warn: var(--color-text-warning, #f59e0b);
     --err: var(--color-text-danger, #ef4444);
     --me: #38bdf8;
-    --me-dim: rgba(56, 189, 248, 0.16);
+    --me-dim: rgba(56, 189, 248, 0.14);
     --partner: #a78bfa;
     --radius: 12px;
     --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg-1); color: var(--txt-1); font-family: var(--font); font-size: 13px; line-height: 1.45; padding: 16px; min-height: 100vh; }
+  body { background: var(--bg-1); color: var(--txt-1); font-family: var(--font); font-size: 13px; line-height: 1.45; padding: 14px 16px 20px; min-height: 100vh; }
   body.compact { padding: 10px; }
-  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 13px; }
+  .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   body.compact .full-only { display: none !important; }
   .compact-only { display: none; }
   body.compact .compact-only { display: flex; flex-direction: column; gap: 8px; }
 
-  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .icon { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-row { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* Header */
+  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .title-group { display: flex; align-items: center; gap: 10px; }
   .logo-ring {
-    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
     background: conic-gradient(#38bdf8 0deg 116deg, transparent 116deg 122deg, #a78bfa 122deg 236deg, transparent 236deg 242deg, #34d399 242deg 354deg, transparent 354deg 360deg);
     position: relative;
   }
-  .logo-ring::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--bg-1); }
-  h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-  .subtitle { font-size: 11.5px; color: var(--txt-2); }
-  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--bg-2); border: 1px solid var(--brd); color: var(--txt-2); }
-  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .logo-ring::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg-1); }
+  h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .header-meta { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--txt-2); margin-left: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
   .dot.ok { background: var(--ok); }
   .dot.warn { background: var(--warn); }
   .dot.err { background: var(--err); }
   .dot.muted { background: var(--txt-3); }
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-  .icon { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .btn-row { display: inline-flex; align-items: center; gap: 6px; }
   button {
     font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    border-radius: 8px; padding: 5px 11px; border: 1px solid var(--brd);
-    background: var(--bg-2); color: var(--txt-1); transition: opacity .15s, border-color .15s, transform .08s;
+    border-radius: 8px; padding: 5px 10px; border: 1px solid var(--brd);
+    background: var(--bg-2); color: var(--txt-1); transition: opacity .15s, border-color .15s, background .15s;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   button:hover { border-color: var(--me); }
-  button:active { transform: translateY(1px); }
   button.primary { background: var(--me); color: #082f49; border-color: transparent; }
   button.primary:hover { opacity: 0.92; }
   button.secondary { background: var(--bg-3); }
+  button.ghost { background: transparent; border-color: transparent; color: var(--txt-2); padding: 4px 8px; }
+  button.ghost:hover { color: var(--txt-1); border-color: var(--brd); }
   button.danger-outline { border-color: rgba(239,68,68,0.45); color: var(--err); }
-  button.icon-btn { padding: 2px 7px; font-size: 11px; border-radius: 6px; background: transparent; color: var(--txt-3); border-color: transparent; }
+  button.icon-btn { padding: 3px 6px; font-size: 11px; border-radius: 6px; background: transparent; color: var(--txt-3); border-color: transparent; }
   button.icon-btn:hover { color: var(--err); border-color: rgba(239,68,68,0.35); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 14px; border-radius: var(--radius); border: 1px solid var(--brd); font-weight: 600; }
-  .banner.ok { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: var(--ok); }
-  .banner.warning { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.4); color: var(--warn); }
-  .banner.danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: var(--err); }
-  .banner-meta { font-size: 11.5px; font-weight: 500; color: var(--txt-2); }
+  /* Top Navigation Tabs */
+  .nav-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--brd); padding-bottom: 8px; flex-wrap: wrap; }
+  .nav-tab { padding: 6px 13px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: var(--txt-2); font-weight: 600; font-size: 12.5px; }
+  .nav-tab:hover { color: var(--txt-1); border-color: transparent; background: rgba(148,163,184,0.08); }
+  .nav-tab.active { background: var(--bg-2); border-color: var(--brd); color: var(--txt-1); }
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
 
-  .card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 14px; }
-  .card.highlight { border-color: rgba(56, 189, 248, 0.42); }
-  .card-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-2); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .card-desc { font-size: 11.5px; color: var(--txt-3); margin-bottom: 10px; line-height: 1.4; }
-  .bar-caption { font-size: 11px; color: var(--txt-3); margin-top: 8px; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  /* Alert banner (shown ONLY on warning/danger) */
+  .alert-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; border-radius: var(--radius); font-weight: 600; font-size: 12.5px; }
+  .alert-banner.warning { display: flex; background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--warn); }
+  .alert-banner.danger { display: flex; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: var(--err); }
 
-  /* Mini-strip compact widget */
-  .mini-strip {
-    background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 10px 12px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .mini-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
-  .mini-k { color: var(--txt-2); font-weight: 600; }
-  .mini-v { font-weight: 800; }
-
-  .seg-switch { display: inline-flex; background: var(--bg-1); border: 1px solid var(--brd); border-radius: 8px; padding: 2px; gap: 2px; }
-  .seg-btn { border: none; background: transparent; color: var(--txt-2); padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+  /* Filter strip */
+  .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-lbl { font-size: 11.5px; color: var(--txt-3); font-weight: 600; }
+  .seg-switch { display: inline-flex; background: var(--bg-2); border: 1px solid var(--brd); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--txt-2); padding: 4px 10px; font-size: 11.5px; border-radius: 6px; }
+  .seg-btn:hover { color: var(--txt-1); }
   .seg-btn.active { background: var(--bg-3); color: var(--txt-1); }
 
+  /* Cards & Grids */
+  .card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 15px; }
+  .card.highlight { border-color: rgba(56, 189, 248, 0.38); }
+  .card-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-2); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-desc { font-size: 11.5px; color: var(--txt-3); margin-bottom: 12px; line-height: 1.4; }
   .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-  @media (max-width: 580px) { .grid-2, .members-grid { grid-template-columns: 1fr; } body { padding: 10px; } }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } body { padding: 10px; } }
 
-  .agy-pool { background: var(--bg-1); border: 1px solid var(--brd); border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .agy-pool-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12.5px; }
+  /* Hero Left: Personal Share Ring */
+  .hero-share { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+  .ring-box { position: relative; width: 118px; height: 118px; flex-shrink: 0; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+  .ring-big { font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .ring-sub { font-size: 10.5px; color: var(--txt-2); margin-top: 2px; }
+  .hero-stats { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 8px; }
+  .kv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; padding-bottom: 6px; border-bottom: 1px solid var(--brd); }
+  .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .kv-k { color: var(--txt-2); }
+  .kv-v { font-weight: 700; color: var(--txt-1); text-align: right; }
+
+  /* Hero Right: Google Subscription Live Quotas */
+  .pool-block { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--brd); }
+  .pool-block:first-of-type { padding-top: 2px; }
+  .pool-block:last-of-type { border-bottom: none; padding-bottom: 0; }
+  .pool-name { font-size: 12.5px; font-weight: 700; color: var(--txt-1); display: flex; justify-content: space-between; }
   .agy-row { display: flex; flex-direction: column; gap: 3px; }
   .agy-row-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; gap: 8px; }
   .agy-rem { font-weight: 700; color: var(--ok); }
   .agy-rem.warn { color: var(--warn); }
   .agy-rem.err { color: var(--err); }
   .agy-reset { font-size: 11px; color: var(--txt-3); }
-  .thin-track { height: 6px; border-radius: 99px; background: var(--bg-2); overflow: hidden; border: 1px solid var(--brd); }
+  .thin-track { height: 6px; border-radius: 99px; background: var(--bg-1); overflow: hidden; border: 1px solid var(--brd); }
   .thin-fill { height: 100%; border-radius: 99px; background: var(--ok); transition: width .35s ease; }
   .thin-fill.warn { background: var(--warn); }
   .thin-fill.err { background: var(--err); }
 
-  .split-bar-wrap { position: relative; margin: 10px 0 8px; padding-top: 18px; }
-  .split-bar { height: 22px; width: 100%; border-radius: 999px; overflow: hidden; background: var(--bg-1); border: 1px solid var(--brd); display: flex; position: relative; }
+  /* Shared 100% Bar + Compact Member Rows */
+  .split-bar-wrap { position: relative; margin: 6px 0 12px; padding-top: 18px; }
+  .split-bar { height: 18px; width: 100%; border-radius: 999px; overflow: hidden; background: var(--bg-1); border: 1px solid var(--brd); display: flex; position: relative; }
   .bar-seg { height: 100%; transition: width .35s ease; }
-  .mid-marker { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--txt-1); box-shadow: 0 0 6px rgba(0,0,0,0.45); pointer-events: none; z-index: 3; }
-  .mid-label { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; color: var(--txt-1); white-space: nowrap; }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--txt-2); margin-top: 8px; align-items: center; }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .mid-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--txt-1); box-shadow: 0 0 6px rgba(0,0,0,0.45); pointer-events: none; z-index: 3; }
+  .mid-label { position: absolute; top: 0; font-size: 10.5px; font-weight: 700; color: var(--txt-2); white-space: nowrap; }
+
+  .member-list { display: flex; flex-direction: column; gap: 8px; }
+  .member-row {
+    display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(110px, 1.4fr) auto; align-items: center; gap: 12px;
+    padding: 9px 11px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--brd);
+  }
+  @media (max-width: 560px) { .member-row { grid-template-columns: 1fr; gap: 6px; } }
+  .m-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-  .dedup-tag { margin-left: auto; font-size: 11px; color: var(--ok); background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.28); padding: 2px 8px; border-radius: 999px; }
+  .m-name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-sub { font-size: 11px; color: var(--txt-3); }
+  .m-bar-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .m-bar-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--txt-2); }
+  .m-right { display: flex; align-items: center; gap: 8px; justify-content: flex-end; font-size: 12.5px; white-space: nowrap; }
+  .m-pct { font-weight: 800; font-size: 14px; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--brd); font-size: 11.5px; color: var(--txt-3); flex-wrap: wrap; gap: 8px; }
 
-  .family-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); }
-  .count-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .count-pill { padding: 4px 10px; font-size: 11.5px; border-radius: 999px; background: var(--bg-1); border: 1px solid var(--brd); color: var(--txt-2); }
-  .count-pill.active { background: var(--me-dim); border-color: var(--me); color: var(--txt-1); }
-  .add-inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-  .add-inline input { width: 165px; padding: 5px 9px; font-size: 12px; }
+  /* Analytics: Donut + Single Unified Model List */
+  .donut-layout { display: flex; align-items: flex-start; gap: 22px; flex-wrap: wrap; }
+  .donut-svg-wrap { position: relative; width: 152px; height: 152px; flex-shrink: 0; margin: 4px 0; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .donut-total { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .donut-sub { font-size: 10.5px; color: var(--txt-2); margin-top: 2px; }
+  .models-unified { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px; }
+  .model-item { display: flex; flex-direction: column; gap: 4px; }
+  .model-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+  .model-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .model-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pool-badge { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--bg-3); color: var(--txt-2); flex-shrink: 0; }
+  .model-bar { height: 5px; border-radius: 99px; background: var(--bg-1); overflow: hidden; }
+  .model-bar-fill { height: 100%; border-radius: 99px; }
+  .free-summary { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; margin-top: 4px; border-top: 1px solid var(--brd); font-size: 12px; }
 
-  .member-card { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 14px; border-top-width: 3px; }
-  .member-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
-  .member-name { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .member-cap { font-size: 11.5px; color: var(--txt-2); display: flex; align-items: center; gap: 4px; }
-  .big-num { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-  .big-sub { font-size: 11.5px; color: var(--txt-2); margin-left: 4px; font-weight: 500; }
-  .mini-track { height: 8px; border-radius: 999px; background: var(--bg-1); overflow: hidden; margin: 9px 0 7px; border: 1px solid var(--brd); }
-  .mini-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
-  .stat-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--txt-2); margin-top: 4px; gap: 8px; }
-  .stat-row strong { color: var(--txt-1); text-align: right; }
-
-  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--brd); padding-bottom: 8px; flex-wrap: wrap; }
-  .tab { padding: 6px 12px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: var(--txt-2); font-weight: 600; font-size: 12px; }
-  .tab.active { background: var(--bg-2); border-color: var(--brd); color: var(--txt-1); }
-  .tab-panel { display: none; flex-direction: column; gap: 12px; }
-  .tab-panel.active { display: flex; }
-
-  .chart { display: flex; align-items: flex-end; gap: 6px; height: 126px; padding-top: 12px; overflow-x: auto; }
+  /* Daily chart */
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 10px; overflow-x: auto; }
   .bar-col { flex: 1; min-width: 24px; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
-  .bar-stack { width: 100%; max-width: 26px; display: flex; flex-direction: column-reverse; border-radius: 5px 5px 0 0; overflow: hidden; background: rgba(148,163,184,0.08); }
+  .bar-stack { width: 100%; max-width: 24px; display: flex; flex-direction: column-reverse; border-radius: 5px 5px 0 0; overflow: hidden; background: rgba(148,163,184,0.08); }
   .bar-lbl { font-size: 10px; color: var(--txt-3); }
 
-  /* All-Models Donut Chart */
-  .donut-layout { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
-  .donut-svg-wrap { position: relative; width: 148px; height: 148px; flex-shrink: 0; }
-  .donut-center {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    pointer-events: none; text-align: center;
-  }
-  .donut-total { font-size: 18px; font-weight: 800; line-height: 1.1; }
-  .donut-sub { font-size: 10.5px; color: var(--txt-2); margin-top: 2px; }
-  .donut-legend { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
-  .donut-leg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
-  .donut-leg-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .donut-leg-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Compact Mini-Widget */
+  .mini-strip { background: var(--bg-2); border: 1px solid var(--brd); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .mini-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; gap: 8px; }
+  .mini-k { color: var(--txt-2); font-weight: 600; }
+  .mini-v { font-weight: 800; }
 
-  .model-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--brd); }
-  .model-row:last-child { border-bottom: none; }
-  .model-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
-  .model-name { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 600; word-break: break-all; }
-  .pool-badge { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: var(--bg-3); color: var(--txt-2); margin-left: 6px; }
-  .model-bar { height: 5px; border-radius: 99px; background: var(--bg-1); overflow: hidden; }
-  .model-bar-fill { height: 100%; }
-
+  /* Settings & Sync Forms */
+  .count-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .count-pill { padding: 5px 11px; font-size: 12px; border-radius: 999px; background: var(--bg-1); border: 1px solid var(--brd); color: var(--txt-2); }
+  .count-pill.active { background: var(--me-dim); border-color: var(--me); color: var(--txt-1); }
+  .add-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .add-inline input { max-width: 240px; }
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
   .field { display: flex; flex-direction: column; gap: 4px; }
@@ -190,29 +203,35 @@
 </head>
 <body>
 <div class="wrap">
+  <!-- Clean 1-line Header -->
   <div class="header">
     <div class="title-group">
       <div class="logo-ring" aria-hidden="true"></div>
-      <div>
-        <h1>Limit Share</h1>
-        <div class="subtitle full-only" id="cycleSubtitle">Loading…</div>
-      </div>
+      <h1>Limit Share</h1>
+      <span class="header-meta full-only" id="headerMeta"><span class="dot muted"></span><span>…</span></span>
     </div>
     <div class="header-actions">
-      <span class="pill full-only" id="agyPill"><span class="dot muted"></span><span>agy CLI</span></span>
-      <span class="pill full-only" id="syncPill"><span class="dot muted"></span><span>Sync</span></span>
       <div class="seg-switch" title="Language / Язык">
         <button class="seg-btn active" data-lang="ru">RU</button>
         <button class="seg-btn" data-lang="en">EN</button>
       </div>
-      <button id="compactToggleBtn" title="Compact mode / Компактный режим"></button>
+      <button id="compactToggleBtn" title="Compact mode / Мини-режим"></button>
       <button id="refreshBtn" title="Refresh / Обновить"><svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- Top Navigation Tabs -->
+  <div class="nav-tabs full-only">
+    <button class="nav-tab active" data-tab="home" data-i18n="tabHome">Главная</button>
+    <button class="nav-tab" data-tab="analytics" data-i18n="tabAnalytics">Аналитика</button>
+    <button class="nav-tab" data-tab="sync" data-i18n="tabSync">Синхронизация</button>
+    <button class="nav-tab" data-tab="settings" data-i18n="tabSettings">Настройки</button>
+  </div>
 
-  <!-- COMPACT MINI-WIDGET (great to keep pinned beside chat!) -->
+  <div id="toast" class="toast"></div>
+  <div id="alertBanner" class="alert-banner full-only"><span id="alertText" class="btn-row"></span></div>
+
+  <!-- COMPACT MINI-WIDGET -->
   <div class="compact-only">
     <div class="mini-strip">
       <div class="mini-row"><span class="mini-k">Gemini (7d / 5h)</span><span class="mini-v" id="miniGem">—</span></div>
@@ -225,130 +244,120 @@
     </div>
   </div>
 
-  <!-- FULL DASHBOARD -->
-  <div id="statusBanner" class="banner ok full-only">
-    <span id="statusText" class="btn-row">…</span>
-    <span class="banner-meta" id="updatedMeta"></span>
-  </div>
-
-  <!-- Live Google Quota -->
-  <div class="card full-only">
-    <div class="card-title">
-      <span data-i18n="googleLiveTitle">Общие лимиты подписки (данные Google / agy CLI)</span>
-      <span class="hint" id="agyMeta">…</span>
-    </div>
-    <div class="card-desc" data-i18n="googleLiveDesc">Сколько квоты осталось у всей подписки целиком — отдельно для Gemini и Claude/GPT.</div>
-    <div class="grid-2">
-      <div class="agy-pool">
-        <div class="agy-pool-head"><span>Gemini Models</span><span class="hint">Neon · Carbon · Hydrogen</span></div>
-        <div class="agy-row">
-          <div class="agy-row-top"><span><span data-i18n="weekLbl">Неделя</span> <span class="agy-reset" id="gemWReset"></span></span><span class="agy-rem" id="gemWRem">—</span></div>
-          <div class="thin-track"><div class="thin-fill" id="gemWBar" style="width:100%"></div></div>
-        </div>
-        <div class="agy-row">
-          <div class="agy-row-top"><span><span data-i18n="fiveHLbl">5 часов</span> <span class="agy-reset" id="gem5Reset"></span></span><span class="agy-rem" id="gem5Rem">—</span></div>
-          <div class="thin-track"><div class="thin-fill" id="gem5Bar" style="width:100%"></div></div>
-        </div>
-      </div>
-      <div class="agy-pool">
-        <div class="agy-pool-head"><span>Claude &amp; GPT Models</span><span class="hint" data-i18n="thirdPartyHint">Сторонние модели</span></div>
-        <div class="agy-row">
-          <div class="agy-row-top"><span><span data-i18n="weekLbl">Неделя</span> <span class="agy-reset" id="tpWReset"></span></span><span class="agy-rem" id="tpWRem">—</span></div>
-          <div class="thin-track"><div class="thin-fill" id="tpWBar" style="width:100%"></div></div>
-        </div>
-        <div class="agy-row">
-          <div class="agy-row-top"><span><span data-i18n="fiveHLbl">5 часов</span> <span class="agy-reset" id="tp5Reset"></span></span><span class="agy-rem" id="tp5Rem">—</span></div>
-          <div class="thin-track"><div class="thin-fill" id="tp5Bar" style="width:100%"></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Combined Family Bar -->
-  <div class="card full-only">
-    <div class="card-title">
-      <span id="splitCardTitle">Общая шкала деления лимита (100%)</span>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+  <!-- ==================== TAB 1: HOME ==================== -->
+  <div class="tab-panel active full-only" id="tab-home">
+    <!-- Single unified filter strip -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-lbl" data-i18n="poolLbl">Пул:</span>
         <div class="seg-switch">
           <button class="seg-btn active" data-pool="gemini">Gemini</button>
-          <button class="seg-btn" data-pool="3p">Claude / GPT</button>
+          <button class="seg-btn" data-pool="3p">Claude &amp; GPT</button>
         </div>
+        <span class="filter-lbl" style="margin-left:6px;" data-i18n="periodLbl">Период:</span>
         <div class="seg-switch">
-          <button class="seg-btn active" data-period="month" data-i18n="monthBtn">Месяц</button>
-          <button class="seg-btn" data-period="week" data-i18n="weekBtn">Неделя (agy)</button>
+          <button class="seg-btn active" data-period="week" data-i18n="weekLbl">Неделя</button>
+          <button class="seg-btn" data-period="month" data-i18n="monthBtn">Месяц</button>
         </div>
+      </div>
+      <span class="hint" id="homeUpdatedMeta"></span>
+    </div>
+
+    <!-- Hero 2-column row: Personal Quota Ring + Live Google Subscription -->
+    <div class="grid-2">
+      <div class="card highlight">
+        <div class="card-title">
+          <span id="heroMyTitle">Ваша доля (50%)</span>
+          <span class="hint" id="heroMyBadge"></span>
+        </div>
+        <div class="hero-share">
+          <div class="ring-box" id="heroRingBox"></div>
+          <div class="hero-stats">
+            <div class="kv-row"><span class="kv-k" data-i18n="youSpentLbl">Вы потратили</span><span class="kv-v" id="heroSpent">0%</span></div>
+            <div class="kv-row"><span class="kv-k" data-i18n="youLeftLbl">Осталось вам</span><span class="kv-v" id="heroLeft" style="color:var(--ok);">50%</span></div>
+            <div class="kv-row"><span class="kv-k" data-i18n="win5hGoogleLbl">5ч окно Google</span><span class="kv-v" id="hero5h">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="googleSubTitle">Подписка Google (всего)</span>
+          <span class="hint" id="agyMeta">—</span>
+        </div>
+        <div class="pool-block">
+          <div class="pool-name"><span>Gemini</span><span class="hint">Neon · Carbon · Hydrogen</span></div>
+          <div class="agy-row">
+            <div class="agy-row-top"><span><span data-i18n="weekLbl">Неделя</span> <span class="agy-reset" id="gemWReset"></span></span><span class="agy-rem" id="gemWRem">—</span></div>
+            <div class="thin-track"><div class="thin-fill" id="gemWBar" style="width:100%"></div></div>
+          </div>
+          <div class="agy-row">
+            <div class="agy-row-top"><span><span data-i18n="fiveHLbl">5 часов</span> <span class="agy-reset" id="gem5Reset"></span></span><span class="agy-rem" id="gem5Rem">—</span></div>
+            <div class="thin-track"><div class="thin-fill" id="gem5Bar" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="pool-block">
+          <div class="pool-name"><span>Claude &amp; GPT</span><span class="hint" data-i18n="thirdPartyHint">Сторонние модели</span></div>
+          <div class="agy-row">
+            <div class="agy-row-top"><span><span data-i18n="weekLbl">Неделя</span> <span class="agy-reset" id="tpWReset"></span></span><span class="agy-rem" id="tpWRem">—</span></div>
+            <div class="thin-track"><div class="thin-fill" id="tpWBar" style="width:100%"></div></div>
+          </div>
+          <div class="agy-row">
+            <div class="agy-row-top"><span><span data-i18n="fiveHLbl">5 часов</span> <span class="agy-reset" id="tp5Reset"></span></span><span class="agy-rem" id="tp5Rem">—</span></div>
+            <div class="thin-track"><div class="thin-fill" id="tp5Bar" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combined 100% Bar + Compact Member Rows -->
+    <div class="card">
+      <div class="card-title">
+        <span id="splitCardTitle">Кто сколько потратил (0% / 100%)</span>
         <div class="seg-switch">
-          <button class="seg-btn active" data-group="each" data-i18n="eachBtn">Каждый отдельно</button>
+          <button class="seg-btn active" data-group="each" data-i18n="eachBtn">Каждый</button>
           <button class="seg-btn" data-group="summary" data-i18n="summaryBtn">Я / Остальные</button>
         </div>
-        <span id="combinedHeadline" style="font-weight:700;color:var(--txt-1);">0% / 100%</span>
+      </div>
+      <div class="card-desc" data-i18n="splitBarDesc">Доля каждого участника от общего лимита (100%). Белая черта — ваша личная граница.</div>
+      <div class="split-bar-wrap">
+        <div class="mid-label" id="midLabel" style="left:50%;">50%</div>
+        <div class="split-bar" id="splitBar"></div>
+      </div>
+      <div class="member-list" id="memberList"></div>
+      <div class="card-foot">
+        <span id="familyFootNote"></span>
+        <button class="ghost" id="gotoSettingsBtn" data-i18n="editSharesBtn">Изменить доли и участников →</button>
       </div>
     </div>
-    <div class="card-desc" data-i18n="splitBarDesc">Доля каждого участника от общего лимита (100%). Белая вертикальная черта — ваша личная граница.</div>
-    <div class="split-bar-wrap">
-      <div class="mid-label" id="midLabel" style="left: 50%;">50%</div>
-      <div class="split-bar" id="splitBar"></div>
-    </div>
-    <div class="legend" id="splitLegend"></div>
   </div>
 
-  <!-- Family Size Toolbar -->
-  <div class="family-toolbar full-only">
-    <div class="count-pills">
-      <span class="hint" style="margin-right:4px;font-weight:600;" data-i18n="membersLabel">Участников:</span>
-      <button class="count-pill" data-count="1">1 (100%)</button>
-      <button class="count-pill" data-count="2">2 (50%)</button>
-      <button class="count-pill" data-count="3">3 (33%)</button>
-      <button class="count-pill" data-count="4">4 (25%)</button>
-      <button class="count-pill" data-count="5">5 (20%)</button>
-      <button class="count-pill" data-count="6">6 (17%)</button>
-    </div>
-    <div class="add-inline">
-      <input id="newMemberName" type="text" data-i18n-ph="newMemberPh" placeholder="Имя нового участника…" />
-      <button class="secondary" id="addMemberBtn" data-i18n="addBtn">+ Добавить</button>
-    </div>
-  </div>
-
-  <!-- Member Cards -->
-  <div class="members-grid full-only" id="membersGrid"></div>
-
-  <!-- Tabs -->
-  <div class="tabs full-only">
-    <button class="tab active" data-tab="overview" data-i18n="tabOverview">Обзор и диаграмма моделей</button>
-    <button class="tab" data-tab="sync" data-i18n="tabSync">Синхронизация (GitHub Gist)</button>
-    <button class="tab" data-tab="settings" data-i18n="tabSettings">Настройки и калибровка</button>
-  </div>
-
-  <!-- TAB 1: Overview & All-Models Donut Chart -->
-  <div class="tab-panel active full-only" id="tab-overview">
+  <!-- ==================== TAB 2: ANALYTICS ==================== -->
+  <div class="tab-panel full-only" id="tab-analytics">
     <div class="card">
       <div class="card-title">
-        <span data-i18n="allModelsChartTitle">Расход по моделям от вашего лимита (все модели)</span>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div class="seg-switch" title="Окно лимита для диаграммы">
-            <button class="seg-btn" data-donut="5h" data-i18n="fiveHLbl">5 часов</button>
-            <button class="seg-btn active" data-donut="week" data-i18n="weekLbl">Неделя</button>
-            <button class="seg-btn" data-donut="month" data-i18n="monthBtn">Месяц</button>
-          </div>
-          <span class="hint" id="tokensSummary">…</span>
+        <span data-i18n="allModelsChartTitle">Расход по моделям от вашего лимита</span>
+        <div class="seg-switch">
+          <button class="seg-btn" data-donut="5h" data-i18n="fiveHLbl">5 часов</button>
+          <button class="seg-btn active" data-donut="week" data-i18n="weekLbl">Неделя</button>
+          <button class="seg-btn" data-donut="month" data-i18n="monthBtn">Месяц</button>
         </div>
       </div>
-      <div class="card-desc" data-i18n="donutDesc">Полное кольцо = 100% вашей выделенной доли за выбранный период. Цветные сектора — вклад каждой модели, тёмная часть — свободный остаток.</div>
+      <div class="card-desc" data-i18n="donutDesc">Полное кольцо = 100% вашей выделенной доли за выбранное окно. Цветные сектора — вклад каждой модели, тёмная часть — остаток.</div>
       <div class="donut-layout" id="modelsDonutWrap"></div>
-      <div id="modelsList"></div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span data-i18n="dailyChartTitle">Активность по дням (QU) — все участники</span>
-        <span class="hint" data-i18n="dailyChartHint">Наведите на столбец для разбивки по людям</span>
+        <span data-i18n="dailyChartTitle">Активность по дням (14 дней)</span>
+        <span class="hint" id="tokensSummary">—</span>
       </div>
-      <div class="card-desc" data-i18n="dailyChartDesc">Ежедневный взвешенный расход за последние 14 дней цикла (QU учитывают вес модели и объём токенов).</div>
+      <div class="card-desc" data-i18n="dailyChartDesc">Ежедневный расход всех участников в единицах QU. Наведите на столбец для подробностей.</div>
       <div class="chart" id="dailyChart"></div>
     </div>
   </div>
 
-  <!-- TAB 2: GitHub Gist Sync -->
+  <!-- ==================== TAB 3: SYNC ==================== -->
   <div class="tab-panel full-only" id="tab-sync">
     <div class="card highlight" id="gistConnectedCard" style="display:none;">
       <div class="card-title">
@@ -356,9 +365,9 @@
         <span class="hint" id="gistStatusDetail"></span>
       </div>
       <div class="field" id="hostInviteBox" style="margin-bottom:10px;">
-        <label data-i18n="joinInviteLbl">Код приглашения для других участников (отправьте в личку в Telegram / WhatsApp)</label>
+        <label data-i18n="joinInviteLbl">Код приглашения для других участников (отправьте в личку)</label>
         <textarea id="joinInviteOut" readonly></textarea>
-        <span class="hint" data-i18n="joinInviteHint">Другим участникам не нужен аккаунт GitHub — они вставляют этот код JOIN:... и сразу подключаются. Код содержит Gist-токен (только с правом gist), не публикуйте его публично.</span>
+        <span class="hint" data-i18n="joinInviteHint">Другим участникам не нужен аккаунт GitHub — они вставляют JOIN:... и сразу подключаются. Код содержит gist-токен, не публикуйте его открыто.</span>
         <div class="row-actions">
           <button class="primary" id="copyJoinBtn"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copyJoinBtn">Скопировать приглашение JOIN</span></button>
         </div>
@@ -387,7 +396,7 @@
         <div class="card-title"><span data-i18n="hostSetupTitle">Создать синхронизацию (Хост — 1-й ПК)</span></div>
         <div class="step-box" style="margin-bottom:10px;">
           <div><span class="step-num">1</span><b data-i18n="step1Title">Создайте токен GitHub (только право gist)</b></div>
-          <p class="hint" data-i18n="step1Hint">Нажмите кнопку — откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...</p>
+          <p class="hint" data-i18n="step1Hint">Откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...</p>
           <div class="row-actions" style="margin-top:2px;"><button id="openGithubTokenBtn"><svg class="icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-i18n="openGhBtn">Открыть страницу токена GitHub</span></button></div>
         </div>
         <div class="step-box">
@@ -442,8 +451,25 @@
     </details>
   </div>
 
-  <!-- TAB 3: Settings & Calibration -->
+  <!-- ==================== TAB 4: SETTINGS ==================== -->
   <div class="tab-panel full-only" id="tab-settings">
+    <div class="card">
+      <div class="card-title"><span data-i18n="membersMgmtTitle">Участники и быстрое деление</span></div>
+      <div class="card-desc" data-i18n="membersMgmtDesc">Выберите число участников для равного деления лимита или добавьте участника вручную.</div>
+      <div class="count-pills">
+        <button class="count-pill" data-count="1">1 (100%)</button>
+        <button class="count-pill" data-count="2">2 (50%)</button>
+        <button class="count-pill" data-count="3">3 (33%)</button>
+        <button class="count-pill" data-count="4">4 (25%)</button>
+        <button class="count-pill" data-count="5">5 (20%)</button>
+        <button class="count-pill" data-count="6">6 (17%)</button>
+      </div>
+      <div class="add-inline">
+        <input id="newMemberName" type="text" data-i18n-ph="newMemberPh" placeholder="Имя нового участника…" />
+        <button class="secondary" id="addMemberBtn" data-i18n="addBtn">+ Добавить участника</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span data-i18n="settingsTitle">Параметры лимита</span></div>
       <div class="form-grid">
@@ -457,7 +483,7 @@
           </select>
         </div>
         <div class="field"><label for="setMyShare" data-i18n="customShareLbl">Ваша доля (%)</label><input id="setMyShare" type="number" min="5" max="100" step="1" /></div>
-        <div class="field"><label for="setWarnPct" data-i18n="warnLbl">Жёлтое предупреждение (% от доли)</label><input id="setWarnPct" type="number" min="50" max="100" step="5" /></div>
+        <div class="field"><label for="setWarnPct" data-i18n="warnLbl">Предупреждение (% от доли)</label><input id="setWarnPct" type="number" min="50" max="100" step="5" /></div>
         <div class="field"><label for="setCycleDay" data-i18n="cycleDayLbl">День обновления подписки (1–28)</label><input id="setCycleDay" type="number" min="1" max="28" step="1" /></div>
         <div class="field">
           <label for="setWeeklyBudget" data-i18n="wkBudgetLbl">Недельный бюджет 100% (QU) — авто по agy</label>
@@ -556,10 +582,9 @@ return { App: Za, applyDocumentTheme: n_, applyHostFonts: a_, applyHostStyleVari
 })();
 
 const { App, applyDocumentTheme, applyHostStyleVariables } = __MCP_APPS_SDK__;
-const app = new App({ name: 'Limit Share', version: '1.1.0' }, {});
+const app = new App({ name: 'Limit Share', version: '2.0.0' }, {});
 
 const SVG_ICONS = {
-  ok: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11.5 14.5 16 9.5"/></svg>',
   warning: '<svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
   danger: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
   host: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
@@ -573,31 +598,27 @@ const MODEL_COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#8
 
 const I18N = {
   ru: {
-    googleLiveTitle: 'Общие лимиты подписки (данные Google / agy CLI)',
-    googleLiveDesc: 'Сколько квоты осталось у всей подписки целиком — отдельно для Gemini и Claude/GPT.',
-    splitBarDesc: 'Доля каждого участника от общего лимита (100%). Белая вертикальная черта — ваша личная граница.',
-    donutDesc: 'Полное кольцо = 100% вашей выделенной доли за выбранный период. Цветные сектора — вклад каждой модели, тёмная часть — свободный остаток.',
-    dailyChartDesc: 'Ежедневный взвешенный расход за последние 14 дней цикла (QU учитывают вес модели и объём токенов).',
-    ofTotalLimitShort: 'от общего лимита',
-    personalShareBar: (sh) => `Заполнение вашей доли (${sh}%)`,
-    memberShareBar: (sh) => `Заполнение доли участника (${sh}%)`,
-    othersShareBar: (sh) => `Заполнение доли остальных (${sh}%)`,
-    weekLbl: 'Неделя', fiveHLbl: '5 часов', thirdPartyHint: 'Сторонние модели',
-    monthBtn: 'Месяц', weekBtn: 'Неделя (agy)', eachBtn: 'Каждый отдельно', summaryBtn: 'Я / Остальные',
-    membersLabel: 'Участников:', newMemberPh: 'Имя нового участника…', addBtn: '+ Добавить',
-    tabOverview: 'Обзор и диаграмма моделей', tabSync: 'Синхронизация (GitHub Gist)', tabSettings: 'Настройки и калибровка',
-    allModelsChartTitle: 'Диаграмма расхода от вашего лимита (все модели)',
-    ofYourCap: (sh) => sh >= 99.9 ? 'из 100% лимита' : `из ваших ${sh}%`,
-    ofCapShort: 'от вашей доли',
-    noCallsInWindow: 'За выбранный период запросов к моделям ещё не было.',
-    dailyChartTitle: 'Расход по дням (QU) — все участники', dailyChartHint: 'Наведите на столбец для разбивки по людям',
-    joinInviteLbl: 'Код приглашения для других участников (отправьте в личку в Telegram / WhatsApp)',
-    joinInviteHint: 'Другим участникам не нужен аккаунт GitHub — они вставляют этот код JOIN:... и сразу подключаются. Код содержит Gist-токен (только право gist), не публикуйте его публично.',
+    tabHome: 'Главная', tabAnalytics: 'Аналитика', tabSync: 'Синхронизация', tabSettings: 'Настройки',
+    poolLbl: 'Пул:', periodLbl: 'Период:', weekLbl: 'Неделя', monthBtn: 'Месяц', fiveHLbl: '5 часов',
+    youSpentLbl: 'Вы потратили', youLeftLbl: 'Осталось вам', win5hGoogleLbl: '5ч окно Google',
+    googleSubTitle: 'Подписка Google (всего)', thirdPartyHint: 'Сторонние модели',
+    eachBtn: 'Каждый', summaryBtn: 'Я / Остальные',
+    splitBarDesc: 'Доля каждого участника от общего лимита (100%). Белая черта — ваша личная граница.',
+    editSharesBtn: 'Изменить доли и участников →',
+    allModelsChartTitle: 'Расход по моделям от вашего лимита',
+    donutDesc: 'Полное кольцо = 100% вашей выделенной доли за выбранное окно. Цветные сектора — вклад каждой модели, тёмная часть — остаток.',
+    dailyChartTitle: 'Активность по дням (14 дней)',
+    dailyChartDesc: 'Ежедневный расход всех участников в единицах QU. Наведите на столбец для подробностей.',
+    membersMgmtTitle: 'Участники и быстрое деление',
+    membersMgmtDesc: 'Выберите число участников для равного деления лимита или добавьте участника вручную.',
+    newMemberPh: 'Имя нового участника…', addBtn: '+ Добавить участника',
+    joinInviteLbl: 'Код приглашения для других участников (отправьте в личку)',
+    joinInviteHint: 'Другим участникам не нужен аккаунт GitHub — они вставляют JOIN:... и сразу подключаются. Код содержит gist-токен, не публикуйте его открыто.',
     copyJoinBtn: 'Скопировать приглашение JOIN', syncNowBtn: 'Синхронизировать сейчас', disconnectBtn: 'Отключить Gist',
     intervalLbl: 'Частота автосинхронизации', saveIntervalBtn: 'Сохранить интервал',
     hostSetupTitle: 'Создать синхронизацию (Хост — 1-й ПК)',
     step1Title: 'Создайте токен GitHub (только право gist)',
-    step1Hint: 'Нажмите кнопку — откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...',
+    step1Hint: 'Откроется GitHub с уже отмеченной галочкой gist (доступа к репозиториям нет). Нажмите Generate token и скопируйте ghp_...',
     openGhBtn: 'Открыть страницу токена GitHub',
     step2Title: 'Вставьте токен и создайте приватный Gist', tokenLbl: 'GitHub токен (ghp_...)', myNameLbl: 'Ваше имя',
     createGistBtn: 'Создать семейный Gist',
@@ -610,115 +631,103 @@ const I18N = {
     importFq3Lbl: 'Вставить код FQ3 от участника', loadFq3Btn: 'Загрузить FQ3',
     settingsTitle: 'Параметры лимита', plannedLbl: 'Участников (1–10)', splitModeLbl: 'Режим деления',
     splitEqualOpt: 'Поровну (100% / N)', splitCustomOpt: 'Своя доля (%)', customShareLbl: 'Ваша доля (%)',
-    warnLbl: 'Жёлтое предупреждение (% от доли)', cycleDayLbl: 'День обновления подписки (1–28)',
+    warnLbl: 'Предупреждение (% от доли)', cycleDayLbl: 'День обновления подписки (1–28)',
     wkBudgetLbl: 'Недельный бюджет 100% (QU) — авто по agy', proxyLbl: 'Прокси (авто из Windows, если пусто)',
     agyPathLbl: 'Путь к agy.exe (автоопределение, если пусто)', saveSettingsBtn: 'Сохранить настройки',
     calTitle: 'Калибровка точности', calAutoBtn: 'Откалибровать сейчас по живому agy',
     calRemLbl: 'Или введите «Осталось %» из Google (неделя)', calScopeLbl: 'Чей расход учтён?',
     calScopeAll: 'Все синхронизированные участники', calScopeMine: 'Только мой ПК', calManualBtn: 'Применить ручную калибровку',
-    remPrefix: 'Осталось', resetIn: '· сброс через', freeLbl: 'Свободно', yourLimitMarker: 'Ваша граница',
-    youTag: 'вы', shareLbl: 'Доля', ofShare: 'от доли', ofMonth: 'месяца', ofWeek: 'недели',
-    forMonth: 'За месяц:', forWeek: 'За текущую неделю:', leftToCap: 'Осталось до границы месяца:',
-    forecast: 'Прогноз к концу месяца (Gemini):', localLogs: 'Локальные логи (мес / 5ч):',
-    spentCalls: 'Потрачено / вызовов:', source: 'Источник:', lastUpdate: 'Обновлено:',
-    othersTitle: 'Остальные участники', connectedLbl: 'Подключены:', unsyncedLbl: 'Несинхр. устройства (agy):',
-    otherDevicesTitle: 'Другие устройства (без синхр.)', otherDevicesWhy: 'Расход сверх ваших логов',
-    waitingMembers: 'Ожидание синхр.', noMembersYet: 'пока не подключены',
-    noModelsYet: 'За этот месяц запросов к моделям ещё не зафиксировано.',
+    remPrefix: 'ост.', resetIn: '· сброс', freeLbl: 'Свободно', yourLimitMarker: 'Граница',
+    youTag: 'вы', ofShare: 'от доли', ofTotal: 'от общего', othersTitle: 'Остальные участники',
+    otherDevicesTitle: 'Другие устройства (не синхр.)', otherDevicesSub: 'Обнаружено по остатку Google',
     compactBtn: 'Мини', expandBtn: 'Развернуть', hostBadge: 'Хост · GitHub Gist подключён', memberBadge: 'Участник · подключён к хосту',
-    agyExact: 'agy точно', noAgy: 'Без agy', agySyncedAt: 'Синхр. с Google в',
-    dedupExact: 'Точно (без дубл.)', dedupHybrid: 'Гибрид agy (без дубл.)', dedupLocal: 'Локальные логи',
-    srcLocal: 'Этот ПК', srcGist: 'GitHub Gist', srcFolder: 'Общая папка', srcCode: 'Код FQ3', srcManual: 'Вручную',
-    periodWord: 'Период', daysLeft: 'ост.', dUnit: 'дн.', pplUnit: 'участн.', baseWord: 'база',
-    statusOk: (sh, n) => `В пределах вашей доли ${sh}% (1 из ${n})`,
-    statusWarn: (sh) => `Близко к границе вашей доли (${sh}%)`,
-    statusDanger: (sh) => `Ваша доля (${sh}%) исчерпана!`,
-    callsShort: 'выз.', totalQu: 'всего QU',
+    whoSpentTitle: 'Кто сколько потратил', myShareTitle: (sh) => `Ваша доля (${sh}%)`,
+    ofYourCap: (sh) => sh >= 99.9 ? 'из 100%' : `из ${sh}%`,
+    callsShort: 'выз.', noCallsInWindow: 'За выбранный период запросов к моделям ещё не было.',
+    statusWarn: (sh) => `Вы близки к границе вашей доли (${sh}%)`,
+    statusDanger: (sh) => `Ваша доля лимита (${sh}%) исчерпана`,
     miniMyShare: (sh) => `Моя доля (${sh}%)`,
-    copiedJoin: 'Приглашение JOIN скопировано! Отправьте участнику семьи в личку.'
+    copiedJoin: 'Приглашение JOIN скопировано! Отправьте участнику семьи в личку.',
+    updatedWord: 'Обновлено', footMembers: (n, sh) => `Участников: ${n} · ваша доля ${sh}%`,
+    pcWord: 'ПК', daysLeft: (d) => `ост. ${d}д`, standalone: 'автономно'
   },
   en: {
-    googleLiveTitle: 'Total Subscription Quotas (Live Google / agy CLI)',
-    googleLiveDesc: 'Remaining quota across the entire subscription — tracked separately for Gemini and Claude/GPT.',
-    splitBarDesc: 'Each member’s usage out of the shared 100% limit. The white vertical marker shows your personal cap.',
-    donutDesc: 'Full ring = 100% of your allocated share for the selected window. Colored slices show each model’s usage; the dark arc is free capacity.',
-    dailyChartDesc: 'Daily weighted usage over the last 14 days of the cycle (QU reflects model weight and token volume).',
-    ofTotalLimitShort: 'of total limit',
-    personalShareBar: (sh) => `Your share filled (${sh}% cap)`,
-    memberShareBar: (sh) => `Member share filled (${sh}% cap)`,
-    othersShareBar: (sh) => `Others’ share filled (${sh}% cap)`,
-    weekLbl: 'Weekly', fiveHLbl: '5-Hour', thirdPartyHint: 'Third-party models',
-    monthBtn: 'Month', weekBtn: 'Week (agy)', eachBtn: 'Individual', summaryBtn: 'Me / Others',
-    membersLabel: 'Members:', newMemberPh: 'New member name…', addBtn: '+ Add',
-    tabOverview: 'Overview & Models Chart', tabSync: 'Sync (GitHub Gist)', tabSettings: 'Settings & Calibration',
-    allModelsChartTitle: 'Usage vs Your Allocated Limit (All Models)',
-    ofYourCap: (sh) => sh >= 99.9 ? 'of 100% limit' : `of your ${sh}% share`,
-    ofCapShort: 'of your share',
-    noCallsInWindow: 'No model calls recorded in this window yet.',
-    dailyChartTitle: 'Daily Usage (QU) — All Members', dailyChartHint: 'Hover a bar for per-member breakdown',
-    joinInviteLbl: 'Family invite code (send privately via Telegram / WhatsApp)',
-    joinInviteHint: 'Other members do NOT need a GitHub account — they just paste JOIN:... and connect immediately. Contains your gist-only token; keep it private.',
+    tabHome: 'Overview', tabAnalytics: 'Analytics', tabSync: 'Sync', tabSettings: 'Settings',
+    poolLbl: 'Pool:', periodLbl: 'Period:', weekLbl: 'Weekly', monthBtn: 'Monthly', fiveHLbl: '5-Hour',
+    youSpentLbl: 'You used', youLeftLbl: 'Left for you', win5hGoogleLbl: 'Google 5h window',
+    googleSubTitle: 'Google Subscription (Total)', thirdPartyHint: 'Third-party models',
+    eachBtn: 'Individual', summaryBtn: 'Me / Others',
+    splitBarDesc: 'Each member’s share of the total 100% limit. The white line marks your personal cap.',
+    editSharesBtn: 'Edit shares & members →',
+    allModelsChartTitle: 'Usage by Model vs Your Limit',
+    donutDesc: 'Full ring = 100% of your allocated share for the selected window. Colored slices show each model; the dark arc is free capacity.',
+    dailyChartTitle: 'Daily Activity (14 Days)',
+    dailyChartDesc: 'Daily weighted usage across all members in QU. Hover a bar for per-member breakdown.',
+    membersMgmtTitle: 'Members & Quick Split',
+    membersMgmtDesc: 'Pick group size for an equal split or add a member manually.',
+    newMemberPh: 'New member name…', addBtn: '+ Add Member',
+    joinInviteLbl: 'Family invite code (send privately)',
+    joinInviteHint: 'Other members do NOT need a GitHub account — they just paste JOIN:... to connect. Contains your gist-only token; keep private.',
     copyJoinBtn: 'Copy JOIN Invite', syncNowBtn: 'Sync Now', disconnectBtn: 'Disconnect Gist',
     intervalLbl: 'Auto-sync interval', saveIntervalBtn: 'Save Interval',
     hostSetupTitle: 'Create Family Sync (Host — PC #1)',
     step1Title: 'Create a GitHub token (gist scope only)',
-    step1Hint: 'Click below — GitHub opens with only the "gist" scope pre-checked (no repo access). Click Generate token and copy ghp_...',
+    step1Hint: 'Opens GitHub with only the "gist" scope pre-checked (no repo access). Click Generate token and copy ghp_...',
     openGhBtn: 'Open GitHub Token Page',
-    step2Title: 'Paste token & auto-create private Gist', tokenLbl: 'GitHub Token (ghp_...)', myNameLbl: 'Your name',
-    createGistBtn: 'Create Private Family Gist',
+    step2Title: 'Paste token & create private Gist', tokenLbl: 'GitHub Token (ghp_...)', myNameLbl: 'Your name',
+    createGistBtn: 'Create Private Gist',
     joinTitle: 'Join a Family (PC #2–6)', joinSub: 'No GitHub account needed — paste JOIN:...',
     joinHint: 'Ask your host to click "Copy JOIN Invite" on their PC and send you the code.',
     joinCodeLbl: 'Invite Code (JOIN:...)', joinBtn: 'Join Family',
-    altSyncSummary: 'Other sync methods (existing Gist ID, shared folder, FQ3 code)',
+    altSyncSummary: 'Other methods (existing Gist ID, shared folder, FQ3 code)',
     connectGistBtn: 'Connect Gist', folderLbl: 'Shared folder (Google Drive / OneDrive / LAN \\\\PC\\Share)',
-    saveFolderBtn: 'Save Folder', myFq3Lbl: 'Your one-time FQ3 snapshot code', copyFq3Btn: 'Copy FQ3',
+    saveFolderBtn: 'Save Folder', myFq3Lbl: 'Your one-time FQ3 code', copyFq3Btn: 'Copy FQ3',
     importFq3Lbl: 'Paste member FQ3 code', loadFq3Btn: 'Import FQ3',
-    settingsTitle: 'Quota Settings', plannedLbl: 'Total members (1–10)', splitModeLbl: 'Split mode',
-    splitEqualOpt: 'Equal split (100% / N)', splitCustomOpt: 'Custom share (%)', customShareLbl: 'Your custom share (%)',
+    settingsTitle: 'Quota Settings', plannedLbl: 'Members (1–10)', splitModeLbl: 'Split mode',
+    splitEqualOpt: 'Equal (100% / N)', splitCustomOpt: 'Custom (%)', customShareLbl: 'Your share (%)',
     warnLbl: 'Warning threshold (% of share)', cycleDayLbl: 'Billing reset day (1–28)',
     wkBudgetLbl: 'Weekly 100% budget (QU) — auto via agy', proxyLbl: 'Proxy (auto from Windows if empty)',
     agyPathLbl: 'Path to agy.exe (auto-detected if empty)', saveSettingsBtn: 'Save Settings',
     calTitle: 'Accuracy Calibration', calAutoBtn: 'Auto-calibrate from live agy',
     calRemLbl: 'Or enter "Remaining %" from Google (weekly)', calScopeLbl: 'Whose usage is included?',
     calScopeAll: 'All synced members', calScopeMine: 'Only this PC', calManualBtn: 'Apply Manual Calibration',
-    remPrefix: 'Remaining', resetIn: '· resets in', freeLbl: 'Free', yourLimitMarker: 'Your cap',
-    youTag: 'you', shareLbl: 'Share', ofShare: 'of share', ofMonth: 'month', ofWeek: 'week',
-    forMonth: 'This month:', forWeek: 'This week:', leftToCap: 'Left in monthly share:',
-    forecast: 'End-of-month pace (Gemini):', localLogs: 'Local logs (mo / 5h):',
-    spentCalls: 'Spent / calls:', source: 'Source:', lastUpdate: 'Updated:',
-    othersTitle: 'Other members', connectedLbl: 'Connected:', unsyncedLbl: 'Unsynced devices (agy):',
-    otherDevicesTitle: 'Other devices (unsynced)', otherDevicesWhy: 'Usage beyond local logs',
-    waitingMembers: 'Awaiting sync', noMembersYet: 'not connected yet',
-    noModelsYet: 'No model calls recorded this billing month yet.',
+    remPrefix: 'left', resetIn: '· resets', freeLbl: 'Free', yourLimitMarker: 'Cap',
+    youTag: 'you', ofShare: 'of share', ofTotal: 'of total', othersTitle: 'Other members',
+    otherDevicesTitle: 'Other devices (unsynced)', otherDevicesSub: 'Detected via Google quota',
     compactBtn: 'Mini', expandBtn: 'Expand', hostBadge: 'Host · GitHub Gist Connected', memberBadge: 'Member · Connected to Host',
-    agyExact: 'agy live', noAgy: 'No agy', agySyncedAt: 'Synced with Google at',
-    dedupExact: 'Exact (no double-count)', dedupHybrid: 'Hybrid agy (no double-count)', dedupLocal: 'Local logs',
-    srcLocal: 'This PC', srcGist: 'GitHub Gist', srcFolder: 'Shared Folder', srcCode: 'FQ3 Code', srcManual: 'Manual',
-    periodWord: 'Cycle', daysLeft: 'left', dUnit: 'd', pplUnit: 'members', baseWord: 'base',
-    statusOk: (sh, n) => `Within your ${sh}% share (1 of ${n})`,
-    statusWarn: (sh) => `Approaching your ${sh}% share limit`,
-    statusDanger: (sh) => `Your ${sh}% share limit is reached!`,
-    callsShort: 'calls', totalQu: 'total QU',
+    whoSpentTitle: 'Who used what', myShareTitle: (sh) => `Your Share (${sh}%)`,
+    ofYourCap: (sh) => sh >= 99.9 ? 'of 100%' : `of ${sh}%`,
+    callsShort: 'calls', noCallsInWindow: 'No model calls recorded in this window yet.',
+    statusWarn: (sh) => `Approaching your ${sh}% share cap`,
+    statusDanger: (sh) => `Your ${sh}% share cap is reached`,
     miniMyShare: (sh) => `My share (${sh}%)`,
-    copiedJoin: 'JOIN invite copied! Send it privately to a family member.'
+    copiedJoin: 'JOIN invite copied! Send it privately to a family member.',
+    updatedWord: 'Updated', footMembers: (n, sh) => `Members: ${n} · your share ${sh}%`,
+    pcWord: 'PC', daysLeft: (d) => `${d}d left`, standalone: 'standalone'
   }
 };
 
 let latestData = null;
-let inFlight = false;
 let formDirty = false;
-let periodView = 'month';
+let periodView = 'week';
 let groupView = 'each';
 let poolView = 'gemini';
-let donutWindow = 'week'; // '5h' | 'week' | 'month'
+let donutWindow = 'week';
 let lang = 'ru';
 let compactMode = false;
 let langLockedByUser = false;
 let compactLockedByUser = false;
+let bgPollInFlight = false;
+let callSeq = 0;
 
 const $ = (id) => document.getElementById(id);
 const T = () => I18N[lang] || I18N.ru;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabId));
+}
 
 function applyStaticI18n() {
   const t = T();
@@ -739,8 +748,7 @@ function applyStaticI18n() {
 function showToast(msg) {
   if (!msg) return;
   const el = $('toast');
-  el.textContent = msg;
-  el.classList.add('show');
+  el.textContent = msg; el.classList.add('show');
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('show'), 4500);
 }
@@ -753,21 +761,12 @@ function fmtNum(n) {
 }
 
 function fmtTime(iso) {
-  if (!iso) return '—';
+  if (!iso) return '';
   try {
     const d = new Date(iso);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  } catch { return '—'; }
-}
-
-function sourceLabel(src) {
-  const t = T();
-  if (src === 'local') return t.srcLocal;
-  if (src === 'gist') return t.srcGist;
-  if (src === 'folder') return t.srcFolder;
-  if (src === 'code') return t.srcCode;
-  return t.srcManual;
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString(lang === 'en' ? 'en-US' : 'ru-RU', { hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
 }
 
 function renderAgyRow(bucket, remEl, resetEl, barEl) {
@@ -782,27 +781,155 @@ function renderAgyRow(bucket, remEl, resetEl, barEl) {
   barEl.className = 'thin-fill ' + cls;
 }
 
-function renderModelsDonutAndList(data) {
+function renderHomeView(data) {
+  const t = T();
+  const s = data.summary;
+  const agy = data.agy || {};
+  const members = data.members || [];
+  const isWeek = periodView === 'week';
+  const isTp = poolView === '3p';
+  const myShare = Number(s.mySharePercent || 50);
+  const warnThr = Number(data.settings?.warnThresholdPercent ?? 80);
+
+  const me = members.find((m) => m.isMe) || members[0];
+  const others = members.filter((m) => !m.isMe);
+
+  // Hero Left: Personal Share Ring
+  const myMain = me ? Number(isTp ? (isWeek ? me.tpWeeklyPercent : me.tpMonthPercentOfTotal) : (isWeek ? me.weeklyPercent : me.monthPercentOfTotal)) || 0 : 0;
+  const myOfShare = me ? Number(isTp ? (isWeek ? me.tpWeeklyPercentOfShare : me.tpMonthPercentOfShare) : (isWeek ? me.weeklyPercentOfShare : me.monthPercentOfShare)) || 0 : 0;
+  const myLeftOfTotal = Math.max(0, myShare - myMain);
+  const ringColor = myOfShare >= 100 ? 'var(--err)' : (myOfShare >= warnThr ? 'var(--warn)' : 'var(--me)');
+
+  $('heroMyTitle').textContent = t.myShareTitle(myShare);
+  $('heroMyBadge').textContent = `${isTp ? 'Claude & GPT' : 'Gemini'} · ${isWeek ? t.weekLbl : t.monthBtn}`;
+
+  const r = 46, cx = 59, cy = 59, C = 2 * Math.PI * r;
+  const filled = (Math.min(100, Math.max(0, myOfShare)) / 100) * C;
+  $('heroRingBox').innerHTML = `
+    <svg width="118" height="118" viewBox="0 0 118 118">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-1)" stroke-width="12" />
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ringColor}" stroke-width="12" stroke-linecap="round"
+        stroke-dasharray="${filled.toFixed(1)} ${(C - filled).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" />
+    </svg>
+    <div class="ring-center">
+      <div class="ring-big" style="color:${ringColor}">${myOfShare.toFixed(0)}%</div>
+      <div class="ring-sub">${t.ofYourCap(myShare)}</div>
+    </div>`;
+
+  $('heroSpent').textContent = `${myMain.toFixed(1)}% ${t.ofTotal}`;
+  $('heroLeft').textContent = `${myLeftOfTotal.toFixed(1)}%`;
+  $('heroLeft').style.color = myOfShare >= 100 ? 'var(--err)' : (myOfShare >= warnThr ? 'var(--warn)' : 'var(--ok)');
+
+  const b5 = isTp ? agy.thirdParty5h : agy.gemini5h;
+  $('hero5h').textContent = (b5 && b5.present)
+    ? `${t.remPrefix} ${Number(b5.remainingPercent).toFixed(0)}%` + (b5.resetIn ? ` (${b5.resetIn})` : '')
+    : '—';
+
+  // Shared 100% Bar
+  const combined = Math.max(0, Number(isTp ? (isWeek ? s.tpCombinedWeeklyPercent : s.tpCombinedMonthPercent) : (isWeek ? s.combinedWeeklyPercent : s.combinedPercentOfTotal)) || 0);
+  const residual = Math.max(0, Number(isTp ? (isWeek ? s.tpResidualWeeklyPercent : s.tpResidualMonthPercent) : (isWeek ? s.residualWeeklyPercent : s.residualMonthPercent)) || 0);
+  $('splitCardTitle').textContent = `${t.whoSpentTitle} (${combined.toFixed(1)}% / 100%)`;
+
+  const midLbl = $('midLabel');
+  midLbl.textContent = `${t.yourLimitMarker} ${myShare}%`;
+  if (myShare >= 88) { midLbl.style.left = `${Math.min(100, myShare)}%`; midLbl.style.transform = 'translateX(-100%)'; }
+  else if (myShare <= 12) { midLbl.style.left = `${Math.max(0, myShare)}%`; midLbl.style.transform = 'translateX(0)'; }
+  else { midLbl.style.left = `${myShare}%`; midLbl.style.transform = 'translateX(-50%)'; }
+
+  const bar = $('splitBar');
+  bar.innerHTML = '';
+  const scale = combined > 100 ? (100 / combined) : 1;
+
+  const rows = [];
+  if (groupView === 'summary') {
+    const othPct = Math.max(0, Number(isTp ? (isWeek ? s.tpOthersWeeklyPercent : s.tpOthersMonthPercent) : (isWeek ? s.othersWeeklyPercent : s.othersMonthPercent)) || 0);
+    const othCap = Math.max(1, Math.round((100 - myShare) * 10) / 10);
+    if (me) rows.push({ id: me.id, name: `${me.name} (${t.youTag})`, color: me.color, pct: myMain, ofShare: myOfShare, cap: myShare, sub: '' });
+    if (s.effectiveMemberCount > 1 || othPct > 0.05) {
+      rows.push({ id: '_others', name: `${t.othersTitle} (${Math.max(1, s.effectiveMemberCount - 1)})`, color: '#a78bfa', pct: othPct, ofShare: (othPct / othCap) * 100, cap: othCap, sub: others.map((o) => o.name).join(', ') });
+    }
+  } else {
+    for (const m of members) {
+      const pct = Math.max(0, Number(isTp ? (isWeek ? m.tpWeeklyPercent : m.tpMonthPercentOfTotal) : (isWeek ? m.weeklyPercent : m.monthPercentOfTotal)) || 0);
+      const ofSh = Math.max(0, Number(isTp ? (isWeek ? m.tpWeeklyPercentOfShare : m.tpMonthPercentOfShare) : (isWeek ? m.weeklyPercentOfShare : m.monthPercentOfShare)) || 0);
+      rows.push({
+        id: m.id, name: m.isMe ? `${m.name} (${t.youTag})` : m.name, color: m.color,
+        pct, ofShare: ofSh, cap: m.sharePercent,
+        sub: m.isMe ? '' : fmtTime(m.lastSyncUtc),
+        canRemove: m.canRemove, source: m.source, fileName: m.fileName || ''
+      });
+    }
+    if (residual > 0.05) {
+      rows.push({ id: '_res', name: t.otherDevicesTitle, color: '#64748b', pct: residual, ofShare: residual, cap: 100, sub: t.otherDevicesSub });
+    }
+  }
+
+  for (const rItem of rows) {
+    const seg = document.createElement('div');
+    seg.className = 'bar-seg'; seg.style.width = `${Math.min(100, rItem.pct * scale)}%`; seg.style.background = rItem.color;
+    seg.title = `${rItem.name}: ${rItem.pct.toFixed(1)}%`;
+    bar.appendChild(seg);
+  }
+  if (myShare > 0 && myShare < 99.5) {
+    const marker = document.createElement('div');
+    marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
+    bar.appendChild(marker);
+  }
+
+  // Compact Member Rows
+  const list = $('memberList');
+  list.innerHTML = '';
+  for (const rItem of rows) {
+    const barClr = rItem.ofShare >= 100 ? 'var(--err)' : rItem.color;
+    const rowEl = document.createElement('div');
+    rowEl.className = 'member-row';
+    rowEl.innerHTML = `
+      <div class="m-id">
+        <span class="swatch" style="background:${rItem.color}"></span>
+        <div style="min-width:0;">
+          <div class="m-name">${esc(rItem.name)}</div>
+          ${rItem.sub ? `<div class="m-sub">${esc(rItem.sub)}</div>` : ''}
+        </div>
+      </div>
+      <div class="m-bar-wrap">
+        <div class="m-bar-top"><span>${rItem.ofShare.toFixed(0)}% ${t.ofShare} (${rItem.cap}%)</span></div>
+        <div class="thin-track"><div class="thin-fill" style="width:${Math.min(100, rItem.ofShare)}%;background:${barClr}"></div></div>
+      </div>
+      <div class="m-right">
+        <span class="m-pct">${rItem.pct.toFixed(1)}%</span>
+        ${rItem.canRemove ? `<button class="icon-btn" data-remove="${esc(rItem.id)}" data-src="${esc(rItem.source)}" data-file="${esc(rItem.fileName)}">${SVG_ICONS.close}</button>` : ''}
+      </div>`;
+    list.appendChild(rowEl);
+  }
+
+  list.querySelectorAll('[data-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      callServer('app_manage_member', { action: 'remove', memberId: btn.dataset.remove, source: btn.dataset.src, fileName: btn.dataset.file });
+    });
+  });
+
+  $('familyFootNote').textContent = t.footMembers(s.effectiveMemberCount, myShare);
+}
+
+function renderModelsDonutUnified(data) {
   const t = T();
   const wrap = $('modelsDonutWrap');
-  const mList = $('modelsList');
   wrap.innerHTML = '';
-  mList.innerHTML = '';
 
   const s = data.summary || {};
   const myShare = Number(s.mySharePercent || 50);
   const byWin = data.modelsByWindow || {};
-  const winData = byWin[donutWindow] || { items: data.models || [], usedPctOfMyShare: 0, remainingPctOfMyShare: 100, totalUnits: 0, totalCalls: 0 };
+  const winData = byWin[donutWindow] || { items: data.models || [], usedPctOfMyShare: 0, remainingPctOfMyShare: 100 };
   const models = winData.items || [];
   const usedPct = Math.max(0, Number(winData.usedPctOfMyShare || 0));
   const remPct = Math.max(0, Number(winData.remainingPctOfMyShare ?? Math.max(0, 100 - usedPct)));
   const warnThr = Number(data.settings?.warnThresholdPercent ?? 80);
 
-  const r = 56, cx = 74, cy = 74, C = 2 * Math.PI * r;
+  const r = 56, cx = 76, cy = 76, C = 2 * Math.PI * r;
   let offset = 0;
   let circles = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bg-1)" stroke-width="18" />`;
-
   const scale = usedPct > 100 ? (100 / usedPct) : 1;
+
   models.forEach((m, idx) => {
     const color = MODEL_COLORS[idx % MODEL_COLORS.length];
     const slicePct = Math.max(0, Number(m.pctOfMyShare || 0));
@@ -812,250 +939,52 @@ function renderModelsDonutAndList(data) {
     circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="18"
       stroke-dasharray="${Math.max(0.5, len - gap).toFixed(2)} ${(C - Math.max(0.5, len - gap)).toFixed(2)}"
       stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})">
-      <title>${esc(m.model)}: ${slicePct.toFixed(1)}% ${t.ofCapShort} (${m.units} QU)</title></circle>`;
+      <title>${esc(m.model)}: ${slicePct.toFixed(1)}% (${m.units} QU)</title></circle>`;
     offset += len;
   });
 
   const centerColor = usedPct >= 100 ? 'var(--err)' : (usedPct >= warnThr ? 'var(--warn)' : 'var(--txt-1)');
   const svgWrap = document.createElement('div');
   svgWrap.className = 'donut-svg-wrap';
-  svgWrap.innerHTML = `<svg width="148" height="148" viewBox="0 0 148 148">${circles}</svg>
+  svgWrap.innerHTML = `<svg width="152" height="152" viewBox="0 0 152 152">${circles}</svg>
     <div class="donut-center">
       <div class="donut-total" style="color:${centerColor}">${usedPct.toFixed(1)}%</div>
       <div class="donut-sub">${t.ofYourCap(myShare)}</div>
     </div>`;
 
-  const leg = document.createElement('div');
-  leg.className = 'donut-legend';
-  models.forEach((m, idx) => {
-    const color = MODEL_COLORS[idx % MODEL_COLORS.length];
-    const pctSh = Number(m.pctOfMyShare || 0);
-    const row = document.createElement('div');
-    row.className = 'donut-leg-row';
-    row.innerHTML = `
-      <div class="donut-leg-left">
-        <span class="swatch" style="background:${color}"></span>
-        <span class="donut-leg-name" title="${esc(m.model)}">${esc(m.model)}</span>
-        <span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span>
-      </div>
-      <span><b>${pctSh.toFixed(1)}%</b> · ${m.units} QU</span>`;
-    leg.appendChild(row);
-  });
-
-  const freeRow = document.createElement('div');
-  freeRow.className = 'donut-leg-row';
-  freeRow.style.marginTop = '4px';
-  freeRow.style.paddingTop = '6px';
-  freeRow.style.borderTop = '1px solid var(--brd)';
-  freeRow.innerHTML = `
-    <div class="donut-leg-left">
-      <span class="swatch" style="background:var(--bg-1);border:1px solid var(--brd)"></span>
-      <span style="color:var(--txt-2);font-weight:600;">${t.freeLbl} (${t.ofYourCap(myShare)})</span>
-    </div>
-    <span style="color:var(--ok);font-weight:700;">${remPct.toFixed(1)}%</span>`;
-  leg.appendChild(freeRow);
-
-  wrap.appendChild(svgWrap);
-  wrap.appendChild(leg);
+  // ONE unified list (no duplicate bars!)
+  const listWrap = document.createElement('div');
+  listWrap.className = 'models-unified';
 
   if (models.length === 0) {
-    mList.innerHTML = `<div class="hint">${t.noCallsInWindow}</div>`;
+    listWrap.innerHTML = `<div class="hint">${t.noCallsInWindow}</div>`;
   } else {
     models.forEach((m, idx) => {
       const color = MODEL_COLORS[idx % MODEL_COLORS.length];
       const pctSh = Number(m.pctOfMyShare || 0);
-      const row = document.createElement('div');
-      row.className = 'model-row';
-      row.innerHTML = `
+      const item = document.createElement('div');
+      item.className = 'model-item';
+      item.innerHTML = `
         <div class="model-top">
-          <span><span class="swatch" style="background:${color};display:inline-block;margin-right:6px;"></span><span class="model-name">${esc(m.model)}</span><span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span></span>
-          <span><b>${pctSh.toFixed(1)}%</b> ${t.ofCapShort} · ${m.units} QU · ${m.calls} ${t.callsShort} · ×${m.weight}</span>
+          <div class="model-left">
+            <span class="swatch" style="background:${color}"></span>
+            <span class="model-name" title="${esc(m.model)}">${esc(m.model)}</span>
+            <span class="pool-badge">${m.pool === '3p' ? 'Claude/GPT' : 'Gemini'}</span>
+          </div>
+          <span><b>${pctSh.toFixed(1)}%</b> · ${m.units} QU · ${m.calls} ${t.callsShort}</span>
         </div>
         <div class="model-bar"><div class="model-bar-fill" style="width:${Math.min(100, pctSh)}%;background:${color}"></div></div>`;
-      mList.appendChild(row);
+      listWrap.appendChild(item);
     });
   }
-}
 
-function renderSplitAndCards(data) {
-  const t = T();
-  const s = data.summary;
-  const members = data.members || [];
-  const isWeek = periodView === 'week';
-  const isTp = poolView === '3p';
-  const myShare = Number(s.mySharePercent || 50);
+  const freeEl = document.createElement('div');
+  freeEl.className = 'free-summary';
+  freeEl.innerHTML = `<span style="color:var(--txt-2);font-weight:600;">${t.freeLbl} (${t.ofYourCap(myShare)})</span><strong style="color:var(--ok);">${remPct.toFixed(1)}%</strong>`;
+  listWrap.appendChild(freeEl);
 
-  const combined = Math.max(0, Number(isTp ? (isWeek ? s.tpCombinedWeeklyPercent : s.tpCombinedMonthPercent) : (isWeek ? s.combinedWeeklyPercent : s.combinedPercentOfTotal)) || 0);
-  const residual = Math.max(0, Number(isTp ? (isWeek ? s.tpResidualWeeklyPercent : s.tpResidualMonthPercent) : (isWeek ? s.residualWeeklyPercent : s.residualMonthPercent)) || 0);
-  const freePct = Math.max(0, 100 - combined);
-
-  const poolTag = isTp ? 'Claude & GPT' : 'Gemini';
-  $('splitCardTitle').textContent = `${poolTag} — ${isWeek ? t.weekLbl : t.monthBtn} · ${s.effectiveMemberCount} ${t.pplUnit}`;
-  $('combinedHeadline').textContent = `${combined.toFixed(1)}% / 100%`;
-  const midLbl = $('midLabel');
-  midLbl.textContent = `${t.yourLimitMarker} ${myShare}%`;
-  if (myShare >= 88) {
-    midLbl.style.left = `${Math.min(100, myShare)}%`;
-    midLbl.style.transform = 'translateX(-100%)';
-  } else if (myShare <= 12) {
-    midLbl.style.left = `${Math.max(0, myShare)}%`;
-    midLbl.style.transform = 'translateX(0)';
-  } else {
-    midLbl.style.left = `${myShare}%`;
-    midLbl.style.transform = 'translateX(-50%)';
-  }
-
-  const bar = $('splitBar');
-  const legend = $('splitLegend');
-  bar.innerHTML = ''; legend.innerHTML = '';
-
-  const scale = combined > 100 ? (100 / combined) : 1;
-  const me = members.find((m) => m.isMe) || members[0];
-  const others = members.filter((m) => !m.isMe);
-
-  const segs = [];
-  if (groupView === 'summary') {
-    const myPct = Math.max(0, Number(isTp ? (isWeek ? s.tpMyWeeklyPercent : s.tpMyMonthPercent) : (isWeek ? s.myWeeklyPercent : s.myPercentOfTotal)) || 0);
-    const othPct = Math.max(0, Number(isTp ? (isWeek ? s.tpOthersWeeklyPercent : s.tpOthersMonthPercent) : (isWeek ? s.othersWeeklyPercent : s.othersMonthPercent)) || 0);
-    segs.push({ label: me ? me.name : t.youTag, pct: myPct, color: '#38bdf8' });
-    segs.push({ label: `${t.othersTitle} (${Math.max(1, s.effectiveMemberCount - 1)})`, pct: othPct, color: '#a78bfa' });
-  } else {
-    for (const m of members) {
-      const pct = Math.max(0, Number(isTp ? (isWeek ? m.tpWeeklyPercent : m.tpMonthPercentOfTotal) : (isWeek ? m.weeklyPercent : m.monthPercentOfTotal)) || 0);
-      segs.push({ label: m.name, pct, color: m.color });
-    }
-    if (residual > 0.05) segs.push({ label: t.otherDevicesTitle, pct: residual, color: '#64748b' });
-  }
-
-  for (const seg of segs) {
-    const div = document.createElement('div');
-    div.className = 'bar-seg'; div.style.width = `${Math.min(100, seg.pct * scale)}%`; div.style.background = seg.color;
-    div.title = `${seg.label}: ${seg.pct.toFixed(2)}%`;
-    bar.appendChild(div);
-    const item = document.createElement('span');
-    item.className = 'legend-item';
-    item.innerHTML = `<span class="swatch" style="background:${seg.color}"></span><span>${esc(seg.label)}: ${seg.pct.toFixed(1)}%</span>`;
-    legend.appendChild(item);
-  }
-
-  if (myShare > 0 && myShare < 99.5) {
-    const marker = document.createElement('div');
-    marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
-    bar.appendChild(marker);
-  }
-
-  const freeItem = document.createElement('span');
-  freeItem.className = 'legend-item';
-  freeItem.innerHTML = `<span class="swatch" style="background:var(--bg-3)"></span><span>${t.freeLbl}: ${freePct.toFixed(1)}%</span>`;
-  legend.appendChild(freeItem);
-
-  const dedup = document.createElement('span');
-  dedup.className = 'dedup-tag';
-  dedup.textContent = s.attributionMode === 'exact_synced_agy' ? t.dedupExact : (s.attributionMode === 'hybrid_agy_residual' ? t.dedupHybrid : t.dedupLocal);
-  legend.appendChild(dedup);
-
-  const grid = $('membersGrid');
-  grid.innerHTML = '';
-
-  if (me) {
-    const myMain = Number(isTp ? (isWeek ? me.tpWeeklyPercent : me.tpMonthPercentOfTotal) : (isWeek ? me.weeklyPercent : me.monthPercentOfTotal)) || 0;
-    const myOfShare = Number(isTp ? (isWeek ? me.tpWeeklyPercentOfShare : me.tpMonthPercentOfShare) : (isWeek ? me.weeklyPercentOfShare : me.monthPercentOfShare)) || 0;
-    const myAltMo = Number(isTp ? me.tpMonthPercentOfTotal : me.monthPercentOfTotal) || 0;
-    const myAltWk = Number(isTp ? me.tpWeeklyPercent : me.weeklyPercent) || 0;
-    const barColor = myOfShare >= 100 ? 'var(--err)' : (myOfShare >= Number(data.settings?.warnThresholdPercent ?? 80) ? 'var(--warn)' : me.color);
-    const card = document.createElement('div');
-    card.className = 'member-card'; card.style.borderTopColor = me.color;
-    card.innerHTML = `
-      <div class="member-head">
-        <span class="member-name"><span class="swatch" style="background:${me.color}"></span>${esc(me.name)} (${t.youTag})</span>
-        <span class="member-cap">${t.shareLbl}: ${me.sharePercent}%</span>
-      </div>
-      <div><span class="big-num">${myMain.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
-      <div class="bar-caption"><span>${t.personalShareBar(me.sharePercent)}</span><span><b>${myOfShare.toFixed(1)}%</b></span></div>
-      <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, myOfShare)}%;background:${barColor}"></div></div>
-      <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? myAltMo.toFixed(1) + '% ' + t.ofMonth : myAltWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
-      <div class="stat-row"><span>${t.leftToCap}</span><strong>${Math.max(0, me.sharePercent - myAltMo).toFixed(1)}%</strong></div>
-      <div class="stat-row"><span>${t.forecast}</span><strong>~${Number(s.projectedMyPctOfTotal || 0).toFixed(1)}%</strong></div>
-      <div class="stat-row"><span>${t.localLogs}</span><strong>${me.monthUnits} / ${me.window5hUnits} QU (${me.monthCalls} ${t.callsShort})</strong></div>
-    `;
-    grid.appendChild(card);
-  }
-
-  if (groupView === 'summary') {
-    const othersShare = Math.max(1, Math.round((100 - myShare) * 10) / 10);
-    const othMain = Number(isTp ? (isWeek ? s.tpOthersWeeklyPercent : s.tpOthersMonthPercent) : (isWeek ? s.othersWeeklyPercent : s.othersMonthPercent)) || 0;
-    const othMo = Number(isTp ? s.tpOthersMonthPercent : s.othersMonthPercent) || 0;
-    const othWk = Number(isTp ? s.tpOthersWeeklyPercent : s.othersWeeklyPercent) || 0;
-    const othOfShare = (othMain / othersShare) * 100;
-    const syncedNames = others.map((o) => o.name).join(', ') || t.noMembersYet;
-    const card = document.createElement('div');
-    card.className = 'member-card'; card.style.borderTopColor = '#a78bfa';
-    card.innerHTML = `
-      <div class="member-head">
-        <span class="member-name"><span class="swatch" style="background:#a78bfa"></span>${t.othersTitle} (${Math.max(1, s.effectiveMemberCount - 1)})</span>
-        <span class="member-cap">${t.shareLbl}: ${othersShare}%</span>
-      </div>
-      <div><span class="big-num">${othMain.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
-      <div class="bar-caption"><span>${t.othersShareBar(othersShare)}</span><span><b>${othOfShare.toFixed(1)}%</b></span></div>
-      <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, othOfShare)}%;background:#a78bfa"></div></div>
-      <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? othMo.toFixed(1) + '% ' + t.ofMonth : othWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
-      <div class="stat-row"><span>${t.connectedLbl}</span><strong>${esc(syncedNames)}</strong></div>
-      <div class="stat-row"><span>${t.unsyncedLbl}</span><strong>${residual.toFixed(1)}%</strong></div>
-    `;
-    grid.appendChild(card);
-  } else {
-    for (const m of others) {
-      const mainPct = Number(isTp ? (isWeek ? m.tpWeeklyPercent : m.tpMonthPercentOfTotal) : (isWeek ? m.weeklyPercent : m.monthPercentOfTotal)) || 0;
-      const ofShare = Number(isTp ? (isWeek ? m.tpWeeklyPercentOfShare : m.tpMonthPercentOfShare) : (isWeek ? m.weeklyPercentOfShare : m.monthPercentOfShare)) || 0;
-      const altMo = Number(isTp ? m.tpMonthPercentOfTotal : m.monthPercentOfTotal) || 0;
-      const altWk = Number(isTp ? m.tpWeeklyPercent : m.weeklyPercent) || 0;
-      const barColor = ofShare >= 100 ? 'var(--err)' : m.color;
-      const card = document.createElement('div');
-      card.className = 'member-card'; card.style.borderTopColor = m.color;
-      card.innerHTML = `
-        <div class="member-head">
-          <span class="member-name"><span class="swatch" style="background:${m.color}"></span>${esc(m.name)}</span>
-          <span class="member-cap">${t.shareLbl}: ${m.sharePercent}% ${m.canRemove ? `<button class="icon-btn" data-remove="${esc(m.id)}" data-src="${esc(m.source)}" data-file="${esc(m.fileName || '')}">${SVG_ICONS.close}</button>` : ''}</span>
-        </div>
-        <div><span class="big-num">${mainPct.toFixed(1)}%</span><span class="big-sub">${t.ofTotalLimitShort}</span></div>
-        <div class="bar-caption"><span>${t.memberShareBar(m.sharePercent)}</span><span><b>${ofShare.toFixed(1)}%</b></span></div>
-        <div class="mini-track" style="margin-top:0;"><div class="mini-fill" style="width:${Math.min(100, ofShare)}%;background:${barColor}"></div></div>
-        <div class="stat-row"><span>${isWeek ? t.forMonth : t.forWeek}</span><strong>${isWeek ? altMo.toFixed(1) + '% ' + t.ofMonth : altWk.toFixed(1) + '% ' + t.ofWeek}</strong></div>
-        <div class="stat-row"><span>${t.spentCalls}</span><strong>${m.monthUnits} QU · ${m.monthCalls} ${t.callsShort}</strong></div>
-        <div class="stat-row"><span>${t.source}</span><strong>${sourceLabel(m.source)}</strong></div>
-        <div class="stat-row"><span>${t.lastUpdate}</span><strong>${fmtTime(m.lastSyncUtc)}</strong></div>
-      `;
-      grid.appendChild(card);
-    }
-
-    if (residual > 0.05) {
-      const card = document.createElement('div');
-      card.className = 'member-card'; card.style.borderTopColor = '#64748b';
-      card.innerHTML = `
-        <div class="member-head"><span class="member-name"><span class="swatch" style="background:#64748b"></span>${t.otherDevicesTitle}</span><span class="member-cap">agy</span></div>
-        <div><span class="big-num">${residual.toFixed(1)}%</span></div>
-        <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, residual)}%;background:#64748b"></div></div>
-        <div class="stat-row"><span>${t.otherDevicesWhy}</span><strong>GitHub Gist →</strong></div>
-      `;
-      grid.appendChild(card);
-    } else if (others.length === 0) {
-      const slots = Math.max(1, s.effectiveMemberCount - 1);
-      const card = document.createElement('div');
-      card.className = 'member-card'; card.style.borderTopColor = '#a78bfa';
-      card.innerHTML = `
-        <div class="member-head"><span class="member-name"><span class="swatch" style="background:#a78bfa"></span>${t.othersTitle} (${slots})</span><span class="member-cap">${t.waitingMembers}</span></div>
-        <div><span class="big-num">0.0%</span><span class="big-sub">${t.noMembersYet}</span></div>
-        <div class="mini-track"><div class="mini-fill" style="width:0%;background:#a78bfa"></div></div>
-      `;
-      grid.appendChild(card);
-    }
-
-    grid.querySelectorAll('[data-remove]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        callServer('app_manage_member', { action: 'remove', memberId: btn.dataset.remove, source: btn.dataset.src, fileName: btn.dataset.file });
-      });
-    });
-  }
+  wrap.appendChild(svgWrap);
+  wrap.appendChild(listWrap);
 }
 
 function render(data) {
@@ -1076,10 +1005,19 @@ function render(data) {
 
   if (data.notice) showToast(data.notice);
 
-  $('cycleSubtitle').textContent = `${t.periodWord}: ${s.cycleLabel} · ${t.daysLeft} ${s.daysRemaining}${t.dUnit} · ${s.effectiveMemberCount} ${t.pplUnit} · ${t.baseWord} ${s.weeklyBudgetUnits} QU`;
-  $('updatedMeta').textContent = `${t.lastUpdate} ${data.generatedAtLocal || ''}`;
+  // Clean header status meta
+  const dotCls = sync.status === 'connected' ? 'ok' : (sync.status === 'error' ? 'err' : (agy.available ? 'ok' : 'warn'));
+  const syncShort = sync.status === 'connected' ? `${(data.members || []).length} ${t.pcWord}` : t.standalone;
+  $('headerMeta').innerHTML = `<span class="dot ${dotCls}"></span><span>${syncShort} · ${t.daysLeft(s.daysRemaining)}</span>`;
+  $('homeUpdatedMeta').textContent = `${t.updatedWord}: ${data.generatedAtLocal ? data.generatedAtLocal.slice(11, 16) : ''}`;
 
-  // Compact Mini-Strip values
+  // Alert banner ONLY when warning or danger
+  const alertEl = $('alertBanner');
+  alertEl.className = 'alert-banner full-only' + (s.statusLevel === 'warning' ? ' warning' : (s.statusLevel === 'danger' ? ' danger' : ''));
+  if (s.statusLevel === 'warning') $('alertText').innerHTML = SVG_ICONS.warning + '<span>' + esc(t.statusWarn(s.mySharePercent)) + '</span>';
+  else if (s.statusLevel === 'danger') $('alertText').innerHTML = SVG_ICONS.danger + '<span>' + esc(t.statusDanger(s.mySharePercent)) + '</span>';
+
+  // Compact Mini-Strip
   const gwRem = agy.geminiWeekly?.present ? Number(agy.geminiWeekly.remainingPercent) : null;
   const g5Rem = agy.gemini5h?.present ? Number(agy.gemini5h.remainingPercent) : null;
   const twRem = agy.thirdPartyWeekly?.present ? Number(agy.thirdPartyWeekly.remainingPercent) : null;
@@ -1089,35 +1027,54 @@ function render(data) {
   $('miniGemBar').className = 'thin-fill ' + (gwRem !== null && gwRem <= 15 ? 'err' : (gwRem !== null && gwRem <= 35 ? 'warn' : ''));
   $('miniTp').textContent = twRem !== null ? `${twRem.toFixed(0)}% / ${t5Rem !== null ? t5Rem.toFixed(0) + '%' : '—'}` : '—';
   $('miniTpBar').style.width = `${twRem !== null ? twRem : 0}%`;
+  $('miniTpBar').className = 'thin-fill ' + (twRem !== null && twRem <= 15 ? 'err' : (twRem !== null && twRem <= 35 ? 'warn' : ''));
   $('miniMyLbl').textContent = t.miniMyShare(s.mySharePercent);
-  $('miniMyVal').textContent = `${Number(s.myPercentOfTotal || 0).toFixed(1)}% (${Number(s.myPercentOfShare || 0).toFixed(0)}%)`;
-  $('miniMyBar').style.width = `${Math.min(100, Number(s.myPercentOfShare || 0))}%`;
-  $('miniMeta').textContent = `${t.lastUpdate} ${data.generatedAtLocal || ''} · 7d ${Number(s.myWeeklyPercent || 0).toFixed(1)}%`;
+  const myWkOfShare = Number(s.myWeeklyPctOfShare || 0);
+  $('miniMyVal').textContent = `${Number(s.myWeeklyPercent || 0).toFixed(1)}% (${myWkOfShare.toFixed(0)}%)`;
+  $('miniMyBar').style.width = `${Math.min(100, myWkOfShare)}%`;
+  $('miniMyBar').style.background = myWkOfShare >= 100 ? 'var(--danger)' : (myWkOfShare >= 80 ? 'var(--warn)' : 'var(--me)');
+  $('miniMeta').textContent = `${t.updatedWord} ${data.generatedAtLocal ? data.generatedAtLocal.slice(11, 16) : ''}`;
 
-  // agy pills & meters
-  const agyPill = $('agyPill');
-  if (agy.available) {
-    agyPill.innerHTML = `<span class="dot ok"></span><span>${t.agyExact}</span>`;
-    $('agyMeta').textContent = `${t.agySyncedAt} ${agy.fetchedAtLocal || ''}`;
-  } else {
-    agyPill.innerHTML = `<span class="dot warn"></span><span>${t.noAgy}</span>`;
-    $('agyMeta').textContent = agy.error || 'agy CLI not found';
-  }
+  // Google subscription meters
+  $('agyMeta').textContent = agy.available ? `${agy.fetchedAtLocal || ''}` : (agy.error || 'No agy');
   renderAgyRow(agy.geminiWeekly, $('gemWRem'), $('gemWReset'), $('gemWBar'));
   renderAgyRow(agy.gemini5h, $('gem5Rem'), $('gem5Reset'), $('gem5Bar'));
   renderAgyRow(agy.thirdPartyWeekly, $('tpWRem'), $('tpWReset'), $('tpWBar'));
   renderAgyRow(agy.thirdParty5h, $('tp5Rem'), $('tp5Reset'), $('tp5Bar'));
 
-  // Sync pill & host role
-  const syncPill = $('syncPill');
-  let dotCls = 'muted', syncLbl = lang === 'en' ? 'Standalone' : 'Автономно';
-  if (sync.status === 'connected') { dotCls = 'ok'; syncLbl = (sync.mode === 'gist' ? 'Gist: ' : '') + `${(data.members || []).length} PC`; }
-  else if (sync.status === 'waiting') { dotCls = 'warn'; syncLbl = 'Gist OK'; }
-  else if (sync.status === 'imported') { dotCls = 'ok'; syncLbl = 'FQ3'; }
-  else if (sync.status === 'error') { dotCls = 'err'; syncLbl = 'Sync Err'; }
-  syncPill.innerHTML = `<span class="dot ${dotCls}"></span><span>${syncLbl}</span>`;
-  $('syncDetailMsg').textContent = sync.message || '';
+  // Home & Analytics
+  renderHomeView(data);
+  renderModelsDonutUnified(data);
 
+  const totalTok = (tok.inputTokens || 0) + (tok.cacheReadTokens || 0) + (tok.outputTokens || 0);
+  $('tokensSummary').textContent = `${fmtNum(totalTok)} tok`;
+
+  // Daily chart
+  const series = data.dailySeries || [];
+  const maxDay = Math.max(1, ...series.map((d) => Number(d.totalUnits || 0)));
+  const chart = $('dailyChart');
+  chart.innerHTML = '';
+  for (const d of series) {
+    const segs = d.segments || [];
+    const totalH = Math.round(((d.totalUnits || 0) / maxDay) * 90);
+    const tipParts = segs.filter((x) => x.units > 0).map((x) => `${x.name}: ${x.units} QU`);
+    const col = document.createElement('div');
+    col.className = 'bar-col'; col.title = `${d.date} — ${tipParts.length ? tipParts.join(', ') : '0 QU'}`;
+    const stack = document.createElement('div');
+    stack.className = 'bar-stack'; stack.style.height = `${Math.max(4, totalH)}px`;
+    for (const seg of segs) {
+      if (!seg.units) continue;
+      const piece = document.createElement('div');
+      piece.style.height = `${Math.max(2, Math.round((seg.units / maxDay) * 90))}px`;
+      piece.style.width = '100%'; piece.style.background = seg.color;
+      stack.appendChild(piece);
+    }
+    const lbl = document.createElement('span'); lbl.className = 'bar-lbl'; lbl.textContent = d.label;
+    col.appendChild(stack); col.appendChild(lbl);
+    chart.appendChild(col);
+  }
+
+  // Sync tab
   const gistReady = Boolean(sync.gistConfigured);
   const isHost = set.isHost !== false;
   $('gistConnectedCard').style.display = gistReady ? 'block' : 'none';
@@ -1130,55 +1087,13 @@ function render(data) {
     $('gistIdReadonly').value = sync.gistId || '';
     if (!formDirty) $('gistIntervalSelect').value = String(sync.gistIntervalMinutes || 5);
   }
+  $('syncDetailMsg').textContent = sync.message || '';
+  $('myShareCode').value = sync.shareCode || '';
 
-  // Localized status banner
-  const banner = $('statusBanner');
-  banner.className = 'banner ' + (s.statusLevel || 'ok');
-  const iconSvg = s.statusLevel === 'danger' ? SVG_ICONS.danger : (s.statusLevel === 'warning' ? SVG_ICONS.warning : SVG_ICONS.ok);
-  const stMsg = s.statusLevel === 'danger' ? t.statusDanger(s.mySharePercent)
-    : (s.statusLevel === 'warning' ? t.statusWarn(s.mySharePercent) : t.statusOk(s.mySharePercent, s.effectiveMemberCount));
-  $('statusText').innerHTML = iconSvg + '<span>' + esc(stMsg) + '</span>';
-
+  // Settings tab
   document.querySelectorAll('.count-pill').forEach((p) => {
     p.classList.toggle('active', Number(p.dataset.count) === Number(s.effectiveMemberCount) && s.equalSplit);
   });
-
-  renderSplitAndCards(data);
-
-  const totalTok = (tok.inputTokens || 0) + (tok.cacheReadTokens || 0) + (tok.outputTokens || 0);
-  $('tokensSummary').textContent = `${fmtNum(totalTok)} tok (in ${fmtNum(tok.inputTokens)} · cache ${fmtNum(tok.cacheReadTokens)} · out ${fmtNum(tok.outputTokens)})`;
-
-  // All-models Quota-Relative Donut Chart + bars (5h / week / month)
-  renderModelsDonutAndList(data);
-
-  // Daily stacked bar chart
-  const series = data.dailySeries || [];
-  const maxDay = Math.max(1, ...series.map((d) => Number(d.totalUnits || 0)));
-  const chart = $('dailyChart');
-  chart.innerHTML = '';
-  for (const d of series) {
-    const segs = d.segments || [];
-    const totalH = Math.round(((d.totalUnits || 0) / maxDay) * 94);
-    const tipParts = segs.filter((x) => x.units > 0).map((x) => `${x.name}: ${x.units} QU`);
-    const col = document.createElement('div');
-    col.className = 'bar-col';
-    col.title = `${d.date} — ${tipParts.length ? tipParts.join(', ') : '0 QU'}`;
-    const stack = document.createElement('div');
-    stack.className = 'bar-stack'; stack.style.height = `${Math.max(4, totalH)}px`;
-    for (const seg of segs) {
-      if (!seg.units) continue;
-      const piece = document.createElement('div');
-      piece.style.height = `${Math.max(2, Math.round((seg.units / maxDay) * 94))}px`;
-      piece.style.width = '100%'; piece.style.background = seg.color;
-      stack.appendChild(piece);
-    }
-    const lbl = document.createElement('span'); lbl.className = 'bar-lbl'; lbl.textContent = d.label;
-    col.appendChild(stack); col.appendChild(lbl);
-    chart.appendChild(col);
-  }
-
-  $('myShareCode').value = sync.shareCode || '';
-
   if (!formDirty) {
     $('syncFolderInput').value = set.syncFolderPath || '';
     $('setMemberName').value = set.memberName || '';
@@ -1198,9 +1113,6 @@ function render(data) {
   }
 }
 
-let bgPollInFlight = false;
-let callSeq = 0;
-
 async function callServer(name, args = {}, isBgPoll = false) {
   if (isBgPoll && bgPollInFlight) return;
   const seq = ++callSeq;
@@ -1209,7 +1121,7 @@ async function callServer(name, args = {}, isBgPoll = false) {
   try {
     const res = await app.callServerTool({ name, arguments: args });
     if (res && res.structuredContent && seq === callSeq) {
-      formDirty = false;
+      if (!isBgPoll) formDirty = false;
       render(res.structuredContent);
     }
   } catch (err) {
@@ -1220,11 +1132,13 @@ async function callServer(name, args = {}, isBgPoll = false) {
   }
 }
 
-// Language switcher (instant UI switch + non-blocking server persistence)
+// Navigation & Toggles
+document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+$('gotoSettingsBtn').addEventListener('click', () => switchTab('settings'));
+
 document.querySelectorAll('[data-lang]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    lang = btn.dataset.lang;
-    langLockedByUser = true;
+    lang = btn.dataset.lang; langLockedByUser = true;
     if (latestData && latestData.settings) latestData.settings.language = lang;
     applyStaticI18n();
     if (latestData) render(latestData);
@@ -1232,47 +1146,45 @@ document.querySelectorAll('[data-lang]').forEach((btn) => {
   });
 });
 
-// Compact mini-strip toggle (instant UI switch + non-blocking server persistence)
 $('compactToggleBtn').addEventListener('click', () => {
-  compactMode = !compactMode;
-  compactLockedByUser = true;
+  compactMode = !compactMode; compactLockedByUser = true;
   if (latestData && latestData.settings) latestData.settings.compactMode = compactMode;
   applyStaticI18n();
   app.callServerTool({ name: 'app_save_settings', arguments: { compactMode } }).catch(() => {});
 });
 
-document.querySelectorAll('[data-donut]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-donut]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active'); donutWindow = btn.dataset.donut;
-    if (latestData) renderModelsDonutAndList(latestData);
-  });
-});
 document.querySelectorAll('[data-pool]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-pool]').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active'); poolView = btn.dataset.pool;
-    if (latestData) renderSplitAndCards(latestData);
+    if (latestData) renderHomeView(latestData);
   });
 });
 document.querySelectorAll('[data-period]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-period]').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active'); periodView = btn.dataset.period;
-    if (latestData) renderSplitAndCards(latestData);
+    if (latestData) renderHomeView(latestData);
   });
 });
 document.querySelectorAll('[data-group]').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('[data-group]').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active'); groupView = btn.dataset.group;
-    if (latestData) renderSplitAndCards(latestData);
+    if (latestData) renderHomeView(latestData);
   });
 });
+document.querySelectorAll('[data-donut]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-donut]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active'); donutWindow = btn.dataset.donut;
+    if (latestData) renderModelsDonutUnified(latestData);
+  });
+});
+
 document.querySelectorAll('.count-pill').forEach((btn) => {
   btn.addEventListener('click', () => {
     const n = Number(btn.dataset.count);
-    // Instant optimistic highlight so click feedback is 0ms!
     document.querySelectorAll('.count-pill').forEach((p) => p.classList.toggle('active', Number(p.dataset.count) === n));
     callServer('app_save_settings', { plannedMemberCount: n, equalSplit: true });
   });
@@ -1281,15 +1193,8 @@ $('addMemberBtn').addEventListener('click', () => {
   callServer('app_manage_member', { action: 'add', memberName: $('newMemberName').value.trim() });
   $('newMemberName').value = '';
 });
-document.querySelectorAll('.tab').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-    btn.classList.add('active'); $('tab-' + btn.dataset.tab).classList.add('active');
-  });
-});
 
-['syncFolderInput','setMemberName','setPlannedCount','setEqualSplit','setMyShare','setWarnPct','setWeeklyBudget','setCycleDay','setAgyPath','setProxyUrl','gistIntervalSelect','manualGistId','manualGistToken'].forEach((id) => {
+['syncFolderInput','setMemberName','setPlannedCount','setEqualSplit','setMyShare','setWarnPct','setWeeklyBudget','setCycleDay','setAgyPath','setProxyUrl','gistIntervalSelect','manualGistId','manualGistToken','wizardMyName','joinMyName'].forEach((id) => {
   const el = $(id);
   if (el) { el.addEventListener('input', () => { formDirty = true; }); el.addEventListener('change', () => { formDirty = true; }); }
 });
@@ -1303,13 +1208,13 @@ $('openGithubTokenBtn').addEventListener('click', async () => {
 });
 $('createGistBtn').addEventListener('click', () => {
   const token = $('wizardTokenInput').value.trim();
-  if (!token) { showToast('Paste GitHub token (ghp_...)'); return; }
+  if (!token) { showToast(lang === 'en' ? 'Paste GitHub token (ghp_...)' : 'Вставьте токен GitHub (ghp_...)'); return; }
   callServer('app_gist_create', { token, memberName: $('wizardMyName').value.trim(), syncIntervalMinutes: 5 });
   $('wizardTokenInput').value = '';
 });
 $('joinFamilyBtn').addEventListener('click', () => {
   const code = $('joinCodeInput').value.trim();
-  if (!code) { showToast('Paste JOIN:... code'); return; }
+  if (!code) { showToast(lang === 'en' ? 'Paste JOIN:... code' : 'Вставьте код JOIN:...'); return; }
   callServer('app_join_family', { inviteCode: code, memberName: $('joinMyName').value.trim() });
   $('joinCodeInput').value = '';
 });
@@ -1348,12 +1253,13 @@ $('calibrateManualBtn').addEventListener('click', () => {
 $('copyCodeBtn').addEventListener('click', async () => {
   const txt = $('myShareCode').value;
   if (!txt) return;
-  try { await navigator.clipboard.writeText(txt); showToast('FQ3 copied'); }
-  catch { $('myShareCode').select(); document.execCommand('copy'); showToast('FQ3 copied'); }
+  const okMsg = lang === 'en' ? 'FQ3 code copied' : 'Код FQ3 скопирован';
+  try { await navigator.clipboard.writeText(txt); showToast(okMsg); }
+  catch { $('myShareCode').select(); document.execCommand('copy'); showToast(okMsg); }
 });
 $('importCodeBtn').addEventListener('click', () => {
   const code = $('partnerCodeInput').value.trim();
-  if (!code) { showToast('Paste FQ3:...'); return; }
+  if (!code) { showToast(lang === 'en' ? 'Paste FQ3:... code' : 'Вставьте код FQ3:...'); return; }
   callServer('app_import_partner_code', { code });
   $('partnerCodeInput').value = '';
 });
