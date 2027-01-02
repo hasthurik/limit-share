@@ -127,15 +127,13 @@
   .thin-fill.err { background: var(--err); }
 
   /* Shared 100% Bar + Compact Member Rows */
-  .split-bar-wrap { position: relative; margin: 6px 0 12px; padding-top: 18px; }
-  .split-bar { height: 18px; width: 100%; border-radius: 999px; overflow: hidden; background: var(--bg-1); border: 1px solid var(--brd); display: flex; position: relative; }
+  .split-bar-wrap { position: relative; margin: 6px 0 12px; }
+  .split-bar { height: 16px; width: 100%; border-radius: 999px; overflow: hidden; background: var(--bg-1); border: 1px solid var(--brd); display: flex; position: relative; }
   .bar-seg { height: 100%; transition: width .35s ease; }
-  .mid-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--txt-1); box-shadow: 0 0 6px rgba(0,0,0,0.45); pointer-events: none; z-index: 3; }
-  .mid-label { position: absolute; top: 0; font-size: 10.5px; font-weight: 700; color: var(--txt-2); white-space: nowrap; }
 
   .member-list { display: flex; flex-direction: column; gap: 8px; }
   .member-row {
-    display: grid; grid-template-columns: minmax(120px, 1.3fr) minmax(110px, 1.4fr) 56px 22px; align-items: center; gap: 10px;
+    display: grid; grid-template-columns: minmax(120px, 1.25fr) minmax(130px, 1.45fr) 86px 22px; align-items: center; gap: 10px;
     padding: 9px 11px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--brd);
   }
   @media (max-width: 560px) { .member-row { grid-template-columns: 1fr; gap: 6px; } }
@@ -144,8 +142,9 @@
   .m-name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .m-sub { font-size: 11px; color: var(--txt-3); }
   .m-bar-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .m-bar-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--txt-2); }
+  .m-bar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--txt-2); }
   .m-pct { font-weight: 800; font-size: 14px; text-align: right; white-space: nowrap; }
+  .m-pct-cap { font-weight: 500; font-size: 11px; color: var(--txt-3); margin-left: 2px; }
   .m-act { display: flex; align-items: center; justify-content: center; width: 22px; }
   .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--brd); font-size: 11.5px; color: var(--txt-3); flex-wrap: wrap; gap: 8px; }
 
@@ -273,9 +272,10 @@
         <div class="hero-share">
           <div class="ring-box" id="heroRingBox"></div>
           <div class="hero-stats">
-            <div class="kv-row"><span class="kv-k" data-i18n="youSpentLbl">Вы потратили</span><span class="kv-v" id="heroSpent">0%</span></div>
-            <div class="kv-row"><span class="kv-k" data-i18n="youLeftLbl">Осталось вам</span><span class="kv-v" id="heroLeft" style="color:var(--ok);">50%</span></div>
+            <div class="kv-row"><span class="kv-k" data-i18n="youLeftLbl">Осталось вам</span><span class="kv-v" id="heroLeft" style="color:var(--ok);">50.0%</span></div>
+            <div class="kv-row"><span class="kv-k" data-i18n="shareFilledLbl">Заполнение доли</span><span class="kv-v" id="heroShareFill">0%</span></div>
             <div class="kv-row"><span class="kv-k" data-i18n="win5hGoogleLbl">5ч окно Google</span><span class="kv-v" id="hero5h">—</span></div>
+            <div class="kv-row"><span class="kv-k" data-i18n="weekResetLbl">Сброс недели</span><span class="kv-v" id="heroReset">—</span></div>
           </div>
         </div>
       </div>
@@ -319,9 +319,8 @@
           <button class="seg-btn" data-group="summary" data-i18n="summaryBtn">Я / Остальные</button>
         </div>
       </div>
-      <div class="card-desc" data-i18n="splitBarDesc">Доля каждого участника от общего лимита (100%). Белая черта — ваша личная граница.</div>
+      <div class="card-desc" id="splitBarDesc">Использовано 0% · свободно 100% от общей подписки.</div>
       <div class="split-bar-wrap">
-        <div class="mid-label" id="midLabel" style="left:50%;">50%</div>
         <div class="split-bar" id="splitBar"></div>
       </div>
       <div class="member-list" id="memberList"></div>
@@ -538,8 +537,9 @@ const I18N = {
     poolLbl: 'Пул:', periodLbl: 'Период:', weekLbl: 'Неделя', monthBtn: 'Месяц', fiveHLbl: '5 часов',
     youSpentLbl: 'Вы потратили', youLeftLbl: 'Осталось вам', win5hGoogleLbl: '5ч окно Google',
     googleSubTitle: 'Подписка Google (всего)', thirdPartyHint: 'Сторонние модели',
+    shareFilledLbl: 'Заполнение доли', weekResetLbl: 'Сброс недели', leftShort: 'Осталось',
     eachBtn: 'Каждый', summaryBtn: 'Я / Остальные',
-    splitBarDesc: 'Доля каждого участника от общего лимита (100%). Белая черта — ваша личная граница.',
+    splitBarSummary: (used, free) => `Использовано ${used.toFixed(1)}% · свободно ${free.toFixed(1)}% от общей подписки`,
     editSharesBtn: 'Изменить доли и участников →',
     allModelsChartTitle: 'Расход по моделям от вашего лимита',
     donutDesc: 'Полное кольцо = 100% вашей выделенной доли за выбранное окно. Цветные сектора — вклад каждой модели, тёмная часть — остаток.',
@@ -592,8 +592,9 @@ const I18N = {
     poolLbl: 'Pool:', periodLbl: 'Period:', weekLbl: 'Weekly', monthBtn: 'Monthly', fiveHLbl: '5-Hour',
     youSpentLbl: 'You used', youLeftLbl: 'Left for you', win5hGoogleLbl: 'Google 5h window',
     googleSubTitle: 'Google Subscription (Total)', thirdPartyHint: 'Third-party models',
+    shareFilledLbl: 'Share filled', weekResetLbl: 'Weekly reset', leftShort: 'Left',
     eachBtn: 'Individual', summaryBtn: 'Me / Others',
-    splitBarDesc: 'Each member’s share of the total 100% limit. The white line marks your personal cap.',
+    splitBarSummary: (used, free) => `Used ${used.toFixed(1)}% · ${free.toFixed(1)}% free of total subscription`,
     editSharesBtn: 'Edit shares & members →',
     allModelsChartTitle: 'Usage by Model vs Your Limit',
     donutDesc: 'Full ring = 100% of your allocated share for the selected window. Colored slices show each model; the dark arc is free capacity.',
@@ -748,29 +749,28 @@ function renderHomeView(data) {
         stroke-dasharray="${filled.toFixed(1)} ${(C - filled).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" />
     </svg>
     <div class="ring-center">
-      <div class="ring-big" style="color:${ringColor}">${myOfShare.toFixed(0)}%</div>
+      <div class="ring-big" style="color:${ringColor}">${myMain.toFixed(1)}%</div>
       <div class="ring-sub">${t.ofYourCap(myShare)}</div>
     </div>`;
 
-  $('heroSpent').textContent = `${myMain.toFixed(1)}% ${t.ofTotal}`;
   $('heroLeft').textContent = `${myLeftOfTotal.toFixed(1)}%`;
   $('heroLeft').style.color = myOfShare >= 100 ? 'var(--err)' : (myOfShare >= warnThr ? 'var(--warn)' : 'var(--ok)');
+  $('heroShareFill').textContent = `${myOfShare.toFixed(0)}%`;
 
   const b5 = isTp ? agy.thirdParty5h : agy.gemini5h;
   $('hero5h').textContent = (b5 && b5.present)
     ? `${t.remPrefix} ${Number(b5.remainingPercent).toFixed(0)}%` + (b5.resetIn ? ` (${b5.resetIn})` : '')
     : '—';
 
+  const bW = isTp ? agy.thirdPartyWeekly : agy.geminiWeekly;
+  $('heroReset').textContent = (bW && bW.present && bW.resetIn) ? bW.resetIn : '—';
+
   // Shared 100% Bar
   const combined = Math.max(0, Number(isTp ? (isWeek ? s.tpCombinedWeeklyPercent : s.tpCombinedMonthPercent) : (isWeek ? s.combinedWeeklyPercent : s.combinedPercentOfTotal)) || 0);
   const residual = Math.max(0, Number(isTp ? (isWeek ? s.tpResidualWeeklyPercent : s.tpResidualMonthPercent) : (isWeek ? s.residualWeeklyPercent : s.residualMonthPercent)) || 0);
+  const freeTotal = Math.max(0, 100 - combined);
   $('splitCardTitle').textContent = `${t.whoSpentTitle} (${combined.toFixed(1)}% / 100%)`;
-
-  const midLbl = $('midLabel');
-  midLbl.textContent = `${t.yourLimitMarker} ${myShare}%`;
-  if (myShare >= 88) { midLbl.style.left = `${Math.min(100, myShare)}%`; midLbl.style.transform = 'translateX(-100%)'; }
-  else if (myShare <= 12) { midLbl.style.left = `${Math.max(0, myShare)}%`; midLbl.style.transform = 'translateX(0)'; }
-  else { midLbl.style.left = `${myShare}%`; midLbl.style.transform = 'translateX(-50%)'; }
+  $('splitBarDesc').textContent = t.splitBarSummary(combined, freeTotal);
 
   const bar = $('splitBar');
   bar.innerHTML = '';
@@ -795,7 +795,7 @@ function renderHomeView(data) {
         canRemove: m.canRemove, source: m.source, fileName: m.fileName || ''
       });
     }
-    if (residual > 0.05) {
+    if (residual >= 1.5) {
       rows.push({ id: '_res', name: t.otherDevicesTitle, color: '#64748b', pct: residual, ofShare: residual, cap: 100, sub: t.otherDevicesSub });
     }
   }
@@ -806,17 +806,13 @@ function renderHomeView(data) {
     seg.title = `${rItem.name}: ${rItem.pct.toFixed(1)}%`;
     bar.appendChild(seg);
   }
-  if (myShare > 0 && myShare < 99.5) {
-    const marker = document.createElement('div');
-    marker.className = 'mid-marker'; marker.style.left = `${myShare}%`;
-    bar.appendChild(marker);
-  }
 
   // Compact Member Rows
   const list = $('memberList');
   list.innerHTML = '';
   for (const rItem of rows) {
     const barClr = rItem.ofShare >= 100 ? 'var(--err)' : rItem.color;
+    const leftVal = Math.max(0, rItem.cap - rItem.pct);
     const rowEl = document.createElement('div');
     rowEl.className = 'member-row';
     rowEl.innerHTML = `
@@ -828,10 +824,10 @@ function renderHomeView(data) {
         </div>
       </div>
       <div class="m-bar-wrap">
-        <div class="m-bar-top"><span>${rItem.ofShare.toFixed(0)}% ${t.ofShare} (${rItem.cap}%)</span></div>
+        <div class="m-bar-top"><span>${t.leftShort}: ${leftVal.toFixed(1)}%</span><span>${rItem.ofShare.toFixed(0)}% ${t.ofShare}</span></div>
         <div class="thin-track"><div class="thin-fill" style="width:${Math.min(100, rItem.ofShare)}%;background:${barClr}"></div></div>
       </div>
-      <div class="m-pct">${rItem.pct.toFixed(1)}%</div>
+      <div class="m-pct">${rItem.pct.toFixed(1)}%<span class="m-pct-cap">/ ${rItem.cap}%</span></div>
       <div class="m-act">${rItem.canRemove ? `<button class="icon-btn" data-remove="${esc(rItem.id)}" data-src="${esc(rItem.source)}" data-file="${esc(rItem.fileName)}">${SVG_ICONS.close}</button>` : ''}</div>`;
     list.appendChild(rowEl);
   }
